@@ -6,6 +6,8 @@ format: https://specscore.md/features-index-specification
 
 Feature specifications for this project.
 
+ReQuoter is the **car-insurance vertical of [FillLess](https://github.com/sneat-co/backstage/blob/main/spec/ideas/filless.md)** (see [`../README.md`](../README.md)). The features below split into two layers: the **FillLess-generic platform** — `form-reader`, `mapping-resolver-cache`, `profile-autofill-review`, `observe-and-learn`, `extension-auth-profile-api`, and the reusable `profile-data-model` — and the **car-insurance niche** built on it — `driver-block`, `assetus-car-integration`, `onboarding-wizard-flow`, and the cover/insurer specifics. The generic layer is expected to migrate into FillLess as it becomes its own platform.
+
 ## Index
 
 | Feature | Status | Description |

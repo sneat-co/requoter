@@ -30,6 +30,8 @@ The product is car-first, so the first profile must be complete enough for a car
 quote. The challenge: collecting that much data without recreating the very form
 fatigue we exist to remove.
 
+This profile is the **car-insurance niche of the [FillLess](https://github.com/sneat-co/backstage/blob/main/spec/ideas/filless.md) reusable profile** — FillLess's DRY-for-life promise of "enter once, reuse everywhere" applied to the insurance vertical. The reusable shape (`profile-data-model`) and the wizard mechanics are FillLess-generic; the car-specific blocks (driver licence/NCB/convictions, cover basics, the Assetus car link) are the niche. Consistent with FillLess's compose-don't-duplicate principle, facts that the canonical Sneat modules already own — the car (`Assetus`), people (`contactus`) — are **referenced/read**, not forked, and the profile is the consented FillLess view over them plus the insurance-specific fields nothing else holds. (Concept: `~/projects/sneat-co/backstage/spec/ideas/filless.md`.)
+
 ReQuoter is also one module in the **Sneat ecosystem**, where **Assetus** is the
 shared per-Space asset registry (`/spaces/{spaceID}/ext/assetus/...`) and a car
 is an Assetus asset. The ecosystem discipline is "read, don't fork" — modules
