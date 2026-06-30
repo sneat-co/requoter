@@ -21,6 +21,7 @@ ReQuoter is the **car-insurance vertical of [FillLess](https://github.com/sneat-
 | [onboarding-wizard-flow](onboarding-wizard-flow/README.md) | In Review | Stepped Car->Drivers->Address->review flow with per-step autosave, resume, and a completion redirect to the profile details page. |
 | [driver-block](driver-block/README.md) | In Review | Manage drivers as a single list: add/remove, switch primary, support a non-driving proposer, and per-driver licence/occupation/NCB/convictions. |
 | [assetus-car-integration](assetus-car-integration/README.md) | In Review | Select or create a car via Assetus (owned or prospective), store a reference plus display cache, convert prospective to owned, and suppress reminders for prospective cars. |
+| [mvp](mvp/README.md) | Approved | End-to-end MVP that integrates three Sneat base blocks through ReQuoter onboarding: FillLess (DRY — one reusable profile), OpenVaultDB (users own their data, no lock-in), and per-space multi-storage-engine support via the one sneat.app store (DALGO). At onboarding the user chooses where the space's data lives — Sneat cloud (default) or their own OpenVaultDB — and every record the flow creates (car as an Assetus asset, drivers/family as contactus people, the current insurance contract as a Calendarius event, and the FillLess/ReQuoter profile) is written to and read from the chosen store identically. Sneat connects as one OpenVaultDB application with one grant per space. Realizes the approved sneat-co/backstage idea filless-openvaultdb. |
 
 ## Open Questions
 
