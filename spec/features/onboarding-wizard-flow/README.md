@@ -66,6 +66,20 @@ On finishing the Review step, the wizard persists the profile and **redirects to
 the profile details page** using the returned id with `replaceUrl` (per Sneat UX
 standards) — never leaving the user on the final wizard step.
 
+### Dual-host availability
+
+#### REQ: dual-host-availability
+
+The wizard MUST be packaged as a **host-agnostic surface** in
+`@sneat/extension-requoter-shared` (its components, routes, and a provider,
+following the Sneat extension pattern) so the **same** wizard runs both in the
+standalone `requoter-app` **and embedded in the main Sneat app (`sneat-apps`)**.
+It MUST NOT depend on anything specific to the standalone app shell: auth, the
+active Space context, and navigation are taken from the shared Sneat platform
+packages so either host can mount the wizard by importing the shared lib and
+registering its routes/provider. Adding the wizard to a host MUST NOT require
+forking or copying its components.
+
 ## Acceptance Criteria
 
 ### AC: steps-run-car-first-and-are-reversible (verifies REQ:step-order)
@@ -102,6 +116,13 @@ Scenario: finish the wizard
 Given the user completes the Review step
 When the profile is saved
 Then they are redirected to the new profile's details page using the returned id with `replaceUrl`, not left on the wizard.
+
+### AC: wizard-runs-in-both-hosts (verifies REQ:dual-host-availability)
+
+Scenario: same wizard, two hosts
+Given the onboarding wizard packaged in `@sneat/extension-requoter-shared`
+When it is mounted in the standalone `requoter-app` and, separately, in the main `sneat-apps` app
+Then it renders and completes the identical Car → Drivers → Address → Review flow in both, sourcing auth, Space context, and navigation from the shared platform, with no standalone-app-only dependency and no forked copy of its components.
 
 ## Open Questions
 

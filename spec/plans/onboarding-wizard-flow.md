@@ -111,6 +111,26 @@ returned id with `replaceUrl`, never leaving the user on the wizard step, wired 
 that completing Review triggers navigation to the details route for the returned id
 with `replaceUrl: true`; implement minimally to green, then commit.
 
+### Task 6: Host-agnostic packaging + dual-host registration (standalone + sneat-apps)
+
+**Verifies:** onboarding-wizard-flow#ac:wizard-runs-in-both-hosts
+**Depends-On:** 3, 5
+**Status:** planning
+
+Expose the wizard as a host-agnostic surface from `@sneat/extension-requoter-shared`:
+its lazy routes plus a `provideRequoterOnboarding()` (and a `requoterOnboardingRoutes`
+export) that take auth, the active Space context, and navigation from the shared
+Sneat platform packages — with **no** import from the standalone `requoter-app`
+shell. Register the route in the standalone app
+(`apps/requoter-app`) via that export. TDD: add a spec asserting the wizard
+route/component resolves from the shared lib using platform-provided auth/Space (a
+host-agnostic harness with no standalone-only dependency), then implement to green.
+Cross-repo follow-up (tracked, not a code change in this repo): the main Sneat app
+in `sneat-apps` consumes the same `@sneat/extension-requoter-shared` export to mount
+the identical wizard — add the registration entry there and a build/smoke check; if
+that repo is not present in the working set, leave a `**Notes:**` pointer and a
+checklist item rather than blocking this task.
+
 ## Open Questions
 
 None at this time.
