@@ -46,16 +46,24 @@ referencing the asset, never copying it.
 A guided, **autosaving, multi-step wizard** that builds a reusable profile around
 a clean data model:
 
-- **One Vehicle, sourced from Assetus.** The user **selects a car they already
-  hold** in Assetus or **adds a new one**; a new car is offered for **consented
-  save to Assetus** so the same car drives sneat.app reminders (service,
-  insurance renewals, tax) and Surpriseless budgeting/forecasting. **v1
-  integrates with Assetus** (it is Specified, with a read contract + create
-  APIs). The profile stores a **reference** to the asset (its id) plus a
-  lightweight **display cache** (reg/make/model, re-read live on use) — never a
-  forked copy. **Vehicle identity** (reg, make, model, year) lives in Assetus's
-  typed metadata; **insurance-usage** (annual mileage, class of use, overnight
-  parking, modifications) lives on the ReQuoter side. Single-car in v1.
+- **One Vehicle, via Assetus — owned or prospective.** Users don't only quote
+  cars they own; they also shop quotes for a car they're **thinking of buying**.
+  So the Car step asks whether this is a car they **own** or are **considering**:
+  - **Owned** → select an existing Assetus asset or create one (consented), which
+    drives sneat.app reminders (service, insurance renewals, tax) and Surpriseless
+    budgeting.
+  - **Prospective** → stored in Assetus too, but flagged **non-owned /
+    prospective** so it does **not** generate ownership reminders; it can later
+    **convert to owned** (Assetus "purchased" lifecycle) and is a natural
+    Surpriseless "what-if I buy this" item.
+
+  Either way there is one car model (read-don't-fork): the profile stores a
+  **reference** to the asset id + a lightweight **display cache** (reg/make/model,
+  re-read live). **Vehicle identity** (reg, make, model, year) lives in Assetus's
+  typed metadata; **insurance-usage** (annual mileage, class of use, parking,
+  modifications) lives on the ReQuoter side. **v1 integrates with Assetus**
+  (Specified; read contract + create APIs); representing the non-owned/prospective
+  status may need an Assetus change request (see assumptions). Single-car in v1.
 - **Drivers[1..N] as a single block.** Every driver is an entry in one list,
   each carrying personal details, licence, occupation, **own NCB years**, and
   optional convictions/penalty points. Exactly one driver is flagged **primary**,
@@ -101,7 +109,7 @@ types. Per Sneat UX standards, a completed wizard redirects to the profile
 ## MVP Scope
 
 A working, autosaving wizard that captures a **car-quote-ready profile**: one
-vehicle (selected from or created in Assetus), at least one driver (the primary)
+vehicle (owned or prospective, via Assetus), at least one driver (the primary)
 with personal details + licence + occupation, and a residence address — with
 resume support and the profile persisted via a new `contract` schema. Additional
 drivers and convictions are optional add-more steps. Timeboxed to the single job: "build a reusable profile
@@ -115,6 +123,7 @@ good enough to fill a car quote," nothing product-specific beyond car.
 - Submitting to insurers / retrieving quotes — that is the autofill extension's job, not the wizard's.
 - Document upload (licence/ID scans) — deferred; out of scope for the data-entry MVP.
 - Re-implementing asset lifecycle (editing/retiring assets, service history) — that is Assetus's job; the wizard reads/links and offers a consented create, nothing more.
+- Generating ownership reminders for prospective cars — a car the user is only considering must NOT trigger service/insurance/tax reminders or budgeting until it converts to owned.
 
 ## Key Assumptions to Validate
 
@@ -125,6 +134,7 @@ good enough to fill a car quote," nothing product-specific beyond car.
 | Should-be-true | Users will finish a multi-step wizard if each step is short and progress autosaves. | Pilot completion-rate with autosave + resume; watch drop-off per step. |
 | Should-be-true | Manual entry (no reg lookup) is acceptable in v1 without killing activation. | Measure time-to-complete the Car step manually; compare to a lookup prototype later. |
 | Must-be-true | Assetus (Specified, with a read contract + create APIs) is deployed and reachable from ReQuoter, and its typed metadata can carry Vehicle identity (reg/make/model/year). | Confirm Assetus runtime availability + the Vehicle metadata shape before building the Car step; keep a ReQuoter-local fallback only for outages. |
+| Must-be-true | Assetus can represent a **non-owned / prospective** car (one the user is considering) without firing ownership reminders, and can later convert it to owned. | Confirm whether Assetus's status model supports this; if not, raise a change request to Assetus, or keep prospective cars ReQuoter-local until purchase as an interim. |
 | Should-be-true | Users will opt in to saving a new car to Assetus once told it powers reminders + budgeting. | Pilot the "add to your Sneat assets?" prompt; measure opt-in rate. |
 | Might-be-true | Collecting convictions/penalty points in onboarding is tolerable, not a deterrent. | Keep it optional; measure skip rate and any drop-off at that step. |
 
@@ -134,7 +144,7 @@ good enough to fill a car quote," nothing product-specific beyond car.
   - `profile-data-model` — the `contract` schema: Vehicle, Driver (with primary flag), Address, Conviction
   - `onboarding-wizard-flow` — stepped UI, autosave, resume, completion redirect
   - `driver-block` — add/remove drivers, switch primary, per-driver licence/occupation/convictions
-  - `assetus-car-integration` — select an existing Assetus car or add a new one with consented promotion; profile references the asset
+  - `assetus-car-integration` — select/create an owned Assetus car or register a non-owned/prospective one; convert prospective→owned; profile references the asset
 - **Existing Features affected:** the [[ai-form-autofill]] Features
   (`extension-auth-profile-api`, `mapping-resolver-cache`, `profile-autofill-review`)
   consume the profile schema this Idea defines — they depend on this data model.
