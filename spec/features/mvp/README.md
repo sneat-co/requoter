@@ -11,7 +11,7 @@ status: Approved
 
 ## Summary
 
-End-to-end MVP that integrates three Sneat base blocks through ReQuoter onboarding: FillLess (DRY — one reusable profile), OpenVaultDB (users own their data, no lock-in), and per-space multi-storage-engine support via the one sneat.app store (DALGO). At onboarding the user chooses where the space's data lives — Sneat cloud (default) or their own OpenVaultDB — and every record the flow creates (car as an Assetus asset, drivers/family as contactus people, the current insurance contract as a Calendarius event, and the FillLess/ReQuoter profile) is written to and read from the chosen store identically. Sneat connects as one OpenVaultDB application with one grant per space. Realizes the approved sneat-co/backstage idea filless-openvaultdb. Delivered in **two phases**: **Phase 1** ships the FillLess DRY flow end-to-end on the existing Sneat **Firestore** cloud store (no storage choice yet); **Phase 2** enables the user-owned **OpenVaultDB** option behind the same store seam. See **Delivery phases** in `## Behavior`.
+End-to-end MVP that integrates three Sneat base blocks through ReQuoter onboarding: FillLess (DRY — one reusable profile), OpenVaultDB (users own their data, no lock-in), and per-space multi-storage-engine support via the one sneat.app store (DALGO). At onboarding the user chooses where the space's data lives — Sneat cloud (default) or their own OpenVaultDB — and every record the flow creates (car as an Assetus asset, drivers/family as contactus people, the current insurance contract as an Assetus insurance document with a linked Calendarius renewal happening, and the FillLess/ReQuoter profile) is written to and read from the chosen store identically. Sneat connects as one OpenVaultDB application with one grant per space. Realizes the approved sneat-co/backstage idea filless-openvaultdb. Delivered in **two phases**: **Phase 1** ships the FillLess DRY flow end-to-end on the existing Sneat **Firestore** cloud store (no storage choice yet); **Phase 2** enables the user-owned **OpenVaultDB** option behind the same store seam. See **Delivery phases** in `## Behavior`.
 
 ## Problem
 
@@ -58,16 +58,16 @@ Onboarding writes through each canonical module's **own backend facade**, never 
 |---|---|---|
 | Car | `Assetus` | `CreateAsset` (+ `AddVehicleRecord` for the vehicle detail) |
 | Driver / family person | `contactus` | `CreateContact` / `CreateMember` |
-| Current insurance contract (a happening) | `Calendarius` | `CreateHappening` |
+| Current insurance contract (Assetus doc + renewal) | `Assetus` + `Calendarius` | Assetus document-add + `CreateHappening` |
 | FillLess / ReQuoter profile | FillLess | FillLess profile write; consented view for reads |
 
-Each module owns its endpoint path and internal persistence; ReQuoter depends only on these facade entry points and the module's DTO contract. The insurance contract is modelled as a `Calendarius` **happening** (consistent with how eventus models an event as a happening), created via `CreateHappening`.
+Each module owns its endpoint path and internal persistence; ReQuoter depends only on these facade entry points and the module's DTO contract. The insurance contract is modelled as an **Assetus insurance document** on the car (reusing Assetus's `standardDocTypesByID.insurance` / `IAssetDocumentExtra`) **with a linked `Calendarius` renewal happening** created via `CreateHappening` for the policy renewal date.
 
 ### Onboarding creates the space's records in the selected store
 
 #### REQ: onboarding-records-to-selected-store
 
-**[P1; extended in P2]** Completing ReQuoter onboarding MUST create, in the **selected** store: the **car** as an `Assetus` asset, the **drivers/family** as `contactus` people, the **current insurance contract** as a `Calendarius` happening, and the **FillLess/ReQuoter profile**. Each record MUST be created through its owning module's **backend facade** per the *Integration points* table (`facade4assetus.CreateAsset`/`AddVehicleRecord`, `facade4contactus.CreateContact`/`CreateMember`, `facade4calendarius.CreateHappening`) — never a ReQuoter-local fallback record. Each module's own endpoint and persistence path remain that module's concern. None of these records MUST be written to any store other than the space's selected one.
+**[P1; extended in P2]** Completing ReQuoter onboarding MUST create, in the **selected** store: the **car** as an `Assetus` asset, the **drivers/family** as `contactus` people, the **current insurance contract** as an **Assetus insurance document on the car** with a **linked `Calendarius` renewal happening**, and the **FillLess/ReQuoter profile**. Each record MUST be created through its owning module's **backend facade** per the *Integration points* table (`facade4assetus.CreateAsset`/`AddVehicleRecord` + the Assetus document-add facade, `facade4contactus.CreateContact`/`CreateMember`, `facade4calendarius.CreateHappening`) — never a ReQuoter-local fallback record. Each module's own endpoint and persistence path remain that module's concern. None of these records MUST be written to any store other than the space's selected one.
 
 #### REQ: read-parity-across-engines
 
@@ -146,7 +146,7 @@ And every module operates within that one grant, with no additional per-module g
 Scenario: Onboarding writes only to the chosen store
 Given a user selected storage engine E and completes onboarding
 When the flow finishes
-Then a car `Assetus` asset, the driver/family `contactus` people, a `Calendarius` happening for the current insurance contract, and the FillLess/ReQuoter profile all exist in store E
+Then a car `Assetus` asset with its insurance document, the driver/family `contactus` people, a linked `Calendarius` renewal happening, and the FillLess/ReQuoter profile all exist in store E
 And none of those records exist in any other store
 
 ### AC: read-parity-across-engines
@@ -182,7 +182,7 @@ And each step has a defined entry and exit per `flows.md` (no orphaned screen)
 Scenario: Brand-new Sneat user completes onboarding end-to-end
 Given a brand-new user with no Sneat space, run against the sneat-go backend on Firebase Auth + Firestore emulators
 When they sign up, a family space is created, and they complete ReQuoter onboarding
-Then a new `Assetus` car, `contactus` people, a `Calendarius` happening for the insurance contract, and the FillLess/ReQuoter profile are created via the module facades
+Then a new `Assetus` car with its insurance document, `contactus` people, a linked `Calendarius` renewal happening, and the FillLess/ReQuoter profile are created via the module facades
 And all records exist in the space's selected store (Firestore emulator in Phase 1)
 
 ### AC: e2e-existing-user-reuses-space-data
@@ -205,7 +205,7 @@ None at this time.
 
 Two e2e journeys are required (see ACs `e2e-new-user-cold-start` and `e2e-existing-user-reuses-space-data`):
 
-1. **New user, cold start** — no existing space; onboarding creates space + car + members + insurance happening + profile via the facades, all landing in the Firestore emulator.
+1. **New user, cold start** — no existing space; onboarding creates space + car (+ insurance document) + members + linked renewal happening + profile via the facades, all landing in the Firestore emulator.
 2. **Existing user with populated space** — space already has an `Assetus` car and `contactus` members; onboarding reuses them (no duplicates) and only creates genuinely new facts.
 
 Phase 2 adds a third axis: re-run both journeys with the storage engine set to a local **OpenVaultDB/InGitDB** vault and assert read parity against the Firestore-emulator run. `_tests/` stubs are scaffolded during planning (one per AC); no stubs are written at specify time. The store-engine abstraction and OpenVaultDB/InGitDB adapter do not exist yet and are built in their respective phases.

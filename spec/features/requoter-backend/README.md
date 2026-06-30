@@ -49,11 +49,20 @@ standard sneat-go handler pattern
 #### REQ: facade-orchestration
 
 Completing onboarding MUST create the canonical records through each module's **own**
-backend facade — `facade4assetus.CreateAsset` (plus `AddVehicleRecord`),
-`facade4contactus.CreateContact`/`CreateMember`, and
-`facade4calendarius.CreateHappening` — under the same authenticated,
-space-scoped context. The module MUST NOT re-implement or directly write those
-modules' persistence; each owns its `/spaces/{spaceID}/ext/<module>/...` data.
+backend facade, under one authenticated, space-scoped context:
+
+- the **car** via `facade4assetus.CreateAsset` (plus `AddVehicleRecord`);
+- the **drivers/family** via `facade4contactus.CreateContact`/`CreateMember`;
+- the **current insurance contract** as an **Assetus insurance document on the car
+  asset** — reusing Assetus's `insurance` document type (`IAssetDocumentExtra` /
+  `standardDocTypesByID.insurance`) via the Assetus document-add facade — **with a
+  linked `Calendarius` renewal happening** created via
+  `facade4calendarius.CreateHappening` for the policy renewal date.
+
+The module MUST NOT re-implement or directly write those modules' persistence; each
+owns its `/spaces/{spaceID}/ext/<module>/...` data. The insurance document and its
+renewal happening MUST be linked (the document references the happening, or vice
+versa).
 
 ### Sequential execution and partial failure
 
@@ -92,8 +101,9 @@ Onboarding MUST persist a ReQuoter/FillLess **profile** under
 `/spaces/{spaceID}/ext/requoter/profiles/{profileID}` via dalgo
 (`dal4requoter`/`dbo4requoter`), following the **FillLess approach**: the profile
 is a **thin composition**, not a fork. It holds **references** to the canonical
-records it created (`assetId`, the driver/family `contactId`s, the `happeningId`)
-plus only the **orphan fields** no canonical module owns — the policy-level cover
+records it created (`assetId` — which carries the insurance document, the
+driver/family `contactId`s, and the renewal `happeningId`) plus only the
+**orphan fields** no canonical module owns — the policy-level cover
 (`coverStartDate`) and the vehicle-usage fields (`annualMileage`, `classOfUse`,
 `overnightParking`, `modifications`). It MUST NOT duplicate data already owned by
 `Assetus`/`contactus`/`Calendarius`; reading the profile composes a consented view
@@ -107,14 +117,14 @@ over those modules. The profile shape mirrors `IProfileDbo` from
 Scenario: one call creates the quote records
 Given an authenticated Space member posting a valid onboarding request
 When `POST /v0/requoter/onboard` is handled
-Then it returns 201 with references to the created `Assetus` asset, `contactus` people, `Calendarius` happening, and the created `profileId`.
+Then it returns 201 with references to the created `Assetus` asset (with its insurance document), `contactus` people, the linked `Calendarius` renewal happening, and the created `profileId`.
 
 ### AC: records-created-via-module-facades (verifies REQ:facade-orchestration)
 
 Scenario: records land in each module's own store
 Given a completed onboarding call
 When the resulting data is inspected
-Then the car exists under `/spaces/{spaceID}/ext/assetus/...`, the people under `.../ext/contactus/...`, and the happening under `.../ext/calendarius/...` (created via their facades), with no requoter-local duplicate of those records.
+Then the car and its insurance document exist under `/spaces/{spaceID}/ext/assetus/...`, the people under `.../ext/contactus/...`, and the linked renewal happening under `.../ext/calendarius/...` (created via their facades), with no requoter-local duplicate of those records.
 
 ### AC: partial-failure-is-reported (verifies REQ:sequential-partial-failure)
 

@@ -51,13 +51,13 @@ Create the greenfield `requoter/backend/` Go module: `const4requoter` (`Extensio
 
 Add `dto4requoter` (the onboarding request/response — **reusing/embedding** `dto4assetus.CreateAssetRequest`/`AddVehicleRecordRequest`, `dto4contactus.CreateContactRequest`/`CreatePersonRequest`, and the insurance request) and `api4requoter/http_onboard.go` using the standard `apicore.VerifyAuthenticatedRequestAndDecodeBody` → facade → `apicore.ReturnJSON` pattern, returning the created ids incl. `profileId`.
 
-### Task 3: Facade orchestration — car + drivers
+### Task 3: Facade orchestration — car, drivers, insurance
 
 **Verifies:** requoter-backend#ac:records-created-via-module-facades
 **Depends-On:** 2
 **Status:** planning
 
-Implement `facade4requoter.Onboard` calling, sequentially under one authenticated/space-scoped context, `facade4assetus.CreateAsset` (+ `AddVehicleRecord`) for the car and `facade4contactus.CreateContact`/`CreateMember` for the drivers/family. **The insurance-contract step is deferred to the Open-Questions modeling decision** (Calendarius happening vs Assetus insurance document) and added once confirmed. Assert records land under each module's `/spaces/{spaceID}/ext/<module>/...` with no requoter-local duplicate.
+Implement `facade4requoter.Onboard` calling, sequentially under one authenticated/space-scoped context: `facade4assetus.CreateAsset` (+ `AddVehicleRecord`) for the car; `facade4contactus.CreateContact`/`CreateMember` for the drivers/family; the **insurance contract as an Assetus insurance document** on the car asset (reusing `standardDocTypesByID.insurance` / `IAssetDocumentExtra` via the Assetus document-add facade) **with a linked `Calendarius` renewal happening** via `facade4calendarius.CreateHappening`. The Assetus document-add facade is being stabilized in the parallel Assetus session — wire the document step against it once available; the car/drivers/renewal-happening steps do not block on it. Assert records land under each module's `/spaces/{spaceID}/ext/<module>/...` with no requoter-local duplicate.
 
 ### Task 4: Profile store (FillLess composition)
 
@@ -85,16 +85,11 @@ Per the eventus/rsvp-express harness ([[eventus-e2e-harness]] in memory): boot s
 
 ## Open Questions
 
-- **🔴 Insurance-contract modeling (BLOCKS Task 3's insurance step).** The
-  requoter-backend feature currently models the current insurance contract as a
-  **Calendarius happening** (`facade4calendarius.CreateHappening`). However Assetus
-  already defines an **`insurance` document type** (`IAssetDocumentExtra` +
-  `standardDocTypesByID.insurance`, commented "the Assetus side of the ReQuoter car
-  re-quote") — and that code is in the user's **active assetus WIP**. Per the
-  reuse-existing-code directive, the insurance contract may instead be an **Assetus
-  insurance document on the car asset**. This must be confirmed with the user (it
-  intersects their in-flight work) before the insurance orchestration step is built;
-  car + drivers (Task 3) and the rest proceed regardless.
+None at this time. *(Resolved 2026-06-30: the insurance contract is an **Assetus
+insurance document** on the car asset (`standardDocTypesByID.insurance`) **with a
+linked `Calendarius` renewal happening** — see Task 3. Both facades are used; the
+Assetus document-add facade is being stabilized in the parallel Assetus session, so
+the document step is wired once it lands while car/drivers/happening/profile proceed.)*
 
 ---
 *This document follows the https://specscore.md/plan-specification*
