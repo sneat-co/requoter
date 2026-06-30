@@ -4,6 +4,16 @@ import (
 	"time"
 
 	"github.com/dal-go/dalgo/dal"
+	"github.com/sneat-co/assetus/backend/const4assetus"
+	"github.com/sneat-co/assetus/backend/dto4assetus"
+	"github.com/sneat-co/assetus/backend/facade4assetus"
+	"github.com/sneat-co/calendarius/backend/dbo4calendarius"
+	"github.com/sneat-co/calendarius/backend/dto4calendarius"
+	"github.com/sneat-co/calendarius/backend/facade4calendarius"
+	"github.com/sneat-co/contactus-ext/backend/contactusmodels/briefs4contactus"
+	"github.com/sneat-co/contactus/backend/dal4contactus"
+	"github.com/sneat-co/contactus/backend/dto4contactus"
+	"github.com/sneat-co/contactus/backend/facade4contactus"
 	"github.com/sneat-co/requoter/backend/const4requoter"
 	"github.com/sneat-co/requoter/backend/dal4requoter"
 	"github.com/sneat-co/requoter/backend/dbo4requoter"
@@ -13,6 +23,7 @@ import (
 	"github.com/sneat-co/sneat-go-core/facade"
 	"github.com/sneat-co/sneat-go-core/models/dbmodels"
 	"github.com/strongo/random"
+	"github.com/strongo/strongoapp/person"
 )
 
 // Onboard creates a quote-ready profile for the space in a single call.
@@ -32,7 +43,75 @@ func Onboard(ctx facade.ContextWithUser, request dto4requoter.OnboardRequest) (r
 		return
 	}
 
-	// TODO(cross-module): car -> drivers -> insurance document + linked renewal happening.
+	// 1. Car — create it as an Assetus vehicle asset.
+	carReq := dto4assetus.CreateAssetRequest{
+		SpaceRequest: request.SpaceRequest,
+		Name:         request.Car.Name,
+		Category:     const4assetus.CategoryVehicles,
+		Type:         const4assetus.TypeVehicleCar,
+	}
+	var carResp dto4assetus.CreateAssetResponse
+	if carResp, err = facade4assetus.CreateAsset(ctx, carReq); err != nil {
+		response.FailedStep = "car"
+		return
+	}
+	response.AssetID = carResp.ID
+
+	// 2. Drivers/family — create each as a contactus member (person).
+	for _, d := range request.Drivers {
+		memberReq := dal4contactus.CreateMemberRequest{
+			SpaceRequest: request.SpaceRequest,
+			CreatePersonRequest: dto4contactus.CreatePersonRequest{
+				ContactBase: briefs4contactus.ContactBase{
+					ContactBrief: briefs4contactus.ContactBrief{
+						Type:   briefs4contactus.ContactTypePerson,
+						Gender: dbmodels.GenderUnknown,
+						Names:  &person.NameFields{FirstName: d.FirstName, LastName: d.LastName},
+					},
+					Status: briefs4contactus.ContactStatusActive,
+				},
+			},
+		}
+		var contact dal4contactus.ContactEntry
+		if contact, err = facade4contactus.CreateMember(ctx, memberReq); err != nil {
+			response.FailedStep = "driver"
+			return
+		}
+		response.ContactIDs = append(response.ContactIDs, contact.ID)
+	}
+
+	// 3. Renewal happening — a single Calendarius happening for the policy renewal.
+	//    (The insurance document on the car asset is wired once the Assetus
+	//    document-add facade lands — the Assetus agent signals via its repo README.)
+	if request.Insurance.RenewalDate != "" {
+		happReq := dto4calendarius.CreateHappeningRequest{
+			SpaceRequest: request.SpaceRequest,
+			Happening: &dbo4calendarius.HappeningBrief{
+				HappeningBase: dbo4calendarius.HappeningBase{
+					Type:   dbo4calendarius.HappeningTypeSingle,
+					Status: dbo4calendarius.HappeningStatusActive,
+					Title:  "Insurance renewal",
+					Slots: map[string]*dbo4calendarius.HappeningSlot{
+						"s1": {
+							HappeningSlotTiming: dbo4calendarius.HappeningSlotTiming{
+								Timing: dbo4calendarius.Timing{
+									Start: dbo4calendarius.DateTime{Date: request.Insurance.RenewalDate, Time: "09:00"},
+									End:   dbo4calendarius.DateTime{Time: "09:30"},
+								},
+								Repeats: dbo4calendarius.RepeatPeriodOnce,
+							},
+						},
+					},
+				},
+			},
+		}
+		var happResp dto4calendarius.CreateHappeningResponse
+		if happResp, err = facade4calendarius.CreateHappening(ctx, happReq); err != nil {
+			response.FailedStep = "renewal"
+			return
+		}
+		response.HappeningID = happResp.ID
+	}
 
 	profileID := random.ID(9)
 	userID := ctx.User().GetUserID()
