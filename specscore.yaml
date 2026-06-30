@@ -6,11 +6,25 @@ project:
     org: sneat-co
     repo: requoter
 
-# Reviewer gates are event-keyed (gates.<event>). The specify skill's gate
-# fires at feature.approved. At minimum, a type: human entry captures the
-# user's own approval.
+# Reviewer gates are event-keyed (gates.<event>). Every artefact gets an AI
+# reviewer that must Approve before the human-approval entry releases the gate
+# (AND-composed in declared order; approve threshold defaults to B).
 gates:
-    feature.approved:
+    idea.approved:
         reviewers:
+            - name: idea-reviewer
+              type: ai
+              prompt: .specscore/reviewers/idea-spec-reviewer.md
+              description: Baseline SpecScore Idea reviewer (Product/Architect/Skeptic lenses)
             - name: human-approval
               type: human
+              description: Human author approval before specifying
+    feature.approved:
+        reviewers:
+            - name: spec-reviewer
+              type: ai
+              prompt: .specscore/reviewers/feature-spec-reviewer.md
+              description: Baseline SpecScore Feature reviewer (BA/Developer/QA lenses)
+            - name: human-approval
+              type: human
+              description: Human author approval before plan/implement
