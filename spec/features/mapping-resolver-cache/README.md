@@ -48,10 +48,12 @@ returned for immediate use.
 #### REQ: trust-states
 
 Each stored mapping carries a trust state: `candidate` (LLM-computed, not yet
-trusted) or `verified` (curated by the team, or graduated after enough
-successful uncorrected uses). When serving, precedence is verified override →
-verified mapping → candidate. Low-confidence and `candidate`-sourced fields are
-flagged so downstream UI can mark them for review.
+trusted) or `verified`. A `candidate` graduates to `verified` automatically
+after N successful uses with no user correction (N configurable). The team can
+also manually verify or revoke any mapping, and a manual verdict overrides the
+automatic one. When serving, precedence is verified override → verified
+mapping → candidate. Low-confidence and `candidate`-sourced fields are flagged
+so downstream UI can mark them for review.
 
 ### Override merge
 
@@ -91,12 +93,16 @@ Given a stored mapping for a form whose `structureHash` has since changed
 When `get` is called with the new fingerprint
 Then it returns a miss rather than the mapping stored under the old hash.
 
+### AC: candidate graduates after N uncorrected uses
+
+Scenario: automatic graduation
+Given a `candidate` mapping that has been used N times with no user correction
+When the next successful use is recorded
+Then its trust state becomes `verified`, unless a manual verify/revoke verdict has already been set.
+
 ## Open Questions
 
-- Exact graduation rule for `candidate → verified` (use count threshold vs manual sign-off).
-
----
-*This document follows the https://specscore.md/feature-specification*
+None — resolved during specify (2026-06-30): graduation is automatic after N uncorrected uses with a manual verify/revoke override (see REQ: trust-states). The value of N is a tuning parameter for implementation.
 
 ---
 *This document follows the https://specscore.md/feature-specification*

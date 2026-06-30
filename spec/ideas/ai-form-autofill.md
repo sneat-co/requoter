@@ -33,7 +33,8 @@ Full design (approved 2026-06-30):
 ## Recommended Direction
 
 A Manifest V3 browser extension with three parts (content script, background
-service worker, popup/side panel) backed by new Sneat-backend endpoints. The
+service worker, popup/side panel) backed by endpoints added to an existing
+Sneat backend module. The
 content script serializes a form's fields to **metadata only** (no values) and
 computes a form fingerprint. The backend resolves `schema key → form field` via
 a hosted LLM **only on a cache miss**, storing the result in a **shared,
@@ -92,10 +93,15 @@ unmapped fields.
   - `profile-autofill-review` — fetch values, apply mapping, review-and-submit UX
   - `observe-and-learn` — capture manual fills → profile + mapping correction
   - `extension-auth-profile-api` — extension auth + Profile API (values + schema keys)
-- **Existing Features affected:** none (greenfield)
-- **Dependencies:** existing Sneat/Firebase auth; `libs/extensions/requoter/contract` profile schema.
+- **Existing Features affected:** the Profile + mapping endpoints extend an existing Sneat backend module.
+- **Dependencies:** existing Sneat/Firebase auth; an existing Sneat backend module (extended with the new endpoints); `libs/extensions/requoter/contract` profile schema.
 
 ## Open Questions
 
-- Graduation rule for `candidate → verified` shared mappings (N uncorrected uses vs manual sign-off).
-- Whether the Profile + mapping APIs live in a new backend service or extend an existing Sneat module.
+Resolved during specify (2026-06-30):
+
+- **Graduation rule:** a `candidate` mapping auto-graduates to `verified` after N successful uncorrected uses (N configurable), with a manual verify/revoke override.
+- **Backend home:** the Profile + mapping endpoints extend an existing Sneat backend module rather than standing up a new service.
+- **Skip policy:** no held field is withheld by default — every mapped value autofills; the review-before-submit screen is the guard.
+- **New schema keys:** captured values save to the user's profile immediately under a provisional key; the novel key is quarantined from the shared contract schema until human review.
+- **SPA detection:** form detection re-runs after a short DOM-mutation settle window, re-armed on SPA route changes.

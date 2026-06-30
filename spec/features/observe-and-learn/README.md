@@ -40,7 +40,10 @@ The captured **value** is sent to the ingest endpoint and saved to the user's
 own profile under a schema key, only after the user confirms via the "save to
 your profile?" prompt. To choose the key, the resolver classifies the field from
 its **metadata only** (no value) into an existing schema key or proposes a new
-one.
+one. If the proposed key is **new** (not in the contract schema), the value is
+still saved immediately to the user's profile under that provisional key, but
+the new key is **quarantined** from the shared contract schema until a human
+reviews and names it.
 
 ### Mapping correction feedback
 
@@ -81,12 +84,16 @@ Given the user confirms saving a captured field
 When the selector↔key association is submitted
 Then a `candidate` correction is recorded for that form's fingerprint.
 
+### AC: new schema key is quarantined from the contract
+
+Scenario: provisional key on a novel field
+Given the classifier proposes a schema key that is not in the contract schema
+When the captured value is saved
+Then it is stored in the user's profile under the provisional key, and the new key is not added to the shared contract schema until a human approves it.
+
 ## Open Questions
 
-- Whether a proposed new schema key needs human review before it is added to the contract schema.
-
----
-*This document follows the https://specscore.md/feature-specification*
+None — resolved during specify (2026-06-30): a novel key is saved to the user's profile under a provisional key but quarantined from the shared contract until human review (see REQ: enrich-profile).
 
 ---
 *This document follows the https://specscore.md/feature-specification*

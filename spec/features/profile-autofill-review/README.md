@@ -46,10 +46,12 @@ value did not "stick" is marked needs-attention rather than reported as filled.
 #### REQ: review-and-submit
 
 The popup/side panel lists every field grouped by state — filled (high
-confidence), low-confidence ("please check"), unmapped, and skipped — and lets
-the user edit any value before submitting. The extension never triggers the
-form's submit; the user clicks the site's own submit button. A fill report
-summarizes "N filled, M to check, K learned".
+confidence), low-confidence ("please check"), needs-attention (did not stick),
+and unmapped — and lets the user edit any value before submitting. Every mapped
+field we hold a value for is autofilled; **no field is withheld by default**,
+and the review-before-submit screen is the sole guard against an unwanted value.
+The extension never triggers the form's submit; the user clicks the site's own
+submit button. A fill report summarizes "N filled, M to check, K learned".
 
 ## Acceptance Criteria
 
@@ -81,12 +83,16 @@ Given the served mapping marks one field as low-confidence
 When the review panel renders
 Then that field is shown in the "please check" group rather than as a confirmed fill.
 
+### AC: held values are not withheld by default
+
+Scenario: skip-nothing policy
+Given the user's profile holds a value for a mapped field, including a sensitive one
+When the form is autofilled
+Then that field is filled rather than withheld, and the user can review, edit, or clear it before submitting.
+
 ## Open Questions
 
-- Which held fields should default to "skipped" (not silently autofilled) for sensitivity reasons.
-
----
-*This document follows the https://specscore.md/feature-specification*
+None — resolved during specify (2026-06-30): no held field is withheld by default; every mapped value autofills and the review-before-submit screen is the guard (see REQ: review-and-submit).
 
 ---
 *This document follows the https://specscore.md/feature-specification*

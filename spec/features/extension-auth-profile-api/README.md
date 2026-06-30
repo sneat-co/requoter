@@ -76,10 +76,7 @@ Then the extension shows a sign-in prompt and does not present stale or empty da
 
 ## Open Questions
 
-- Whether to extend an existing Sneat backend module for these endpoints or stand up a new service.
-
----
-*This document follows the https://specscore.md/feature-specification*
+None — resolved during specify (2026-06-30): the Profile + mapping endpoints extend an existing Sneat backend module rather than a new standalone service.
 
 ---
 *This document follows the https://specscore.md/feature-specification*

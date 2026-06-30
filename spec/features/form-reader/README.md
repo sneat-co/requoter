@@ -30,7 +30,9 @@ rather than silently mis-filled.
 The content script detects candidate forms on the page, tolerating dynamic and
 multi-step rendering, and looks inside same-origin iframes and shadow DOM. It
 exposes the detected form(s) to the rest of the extension; it never fills or
-submits anything itself.
+submits anything itself. Detection re-runs after DOM mutations settle (a short
+settle window rather than reacting to every mutation), re-armed on SPA route
+changes within a single page load.
 
 ### Field serialization
 
@@ -84,10 +86,7 @@ Then the `structureHash` differs from the previously computed hash for that form
 
 ## Open Questions
 
-- How aggressively to debounce detection on SPA route changes within a single page load.
-
----
-*This document follows the https://specscore.md/feature-specification*
+None — resolved during specify (2026-06-30): detection re-runs after a short DOM-mutation settle window, re-armed on SPA route changes (see REQ: detect-forms).
 
 ---
 *This document follows the https://specscore.md/feature-specification*
