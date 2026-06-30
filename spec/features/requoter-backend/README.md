@@ -60,8 +60,16 @@ modules' persistence; each owns its `/spaces/{spaceID}/ext/<module>/...` data.
 Because the codebase has **no cross-module transaction primitive**, the orchestrator
 calls the facades sequentially (each opens its own dal worker transaction). On a
 failure partway through, the response MUST identify which records were created and
-which step failed, so the caller can retry or resume without blind duplication. The
-endpoint MUST NOT report overall success when any step failed.
+which step failed via a **fixed contract** — named `created` references (the ids
+produced so far: `assetId`, `contactIds`, `happeningId`) and a `failedStep`
+identifier — so the result is testable, not free-form prose. The endpoint MUST NOT
+report overall success when any step failed.
+
+**Scope boundary (create-only):** this Feature deliberately covers **creation**
+only. The returning-user **reuse/idempotency** path — referencing an existing
+`Assetus` car or `contactus` person instead of duplicating it (MVP
+`reuse-existing-space-records`) — is **out of scope here** and owned by the MVP
+integration / a sibling feature, not silently assumed.
 
 ### Module registration
 
