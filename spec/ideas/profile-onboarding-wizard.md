@@ -46,20 +46,27 @@ referencing the asset, never copying it.
 A guided, **autosaving, multi-step wizard** that builds a reusable profile around
 a clean data model:
 
-- **One Vehicle, sourced from Assetus.** The user either **selects a car they
-  already hold** in Assetus or **adds a new one** (reg, make, model, year of
-  build, …). On a new car, the wizard offers to **save it to Assetus** (with
-  consent) so the same car drives sneat.app reminders (service, insurance
-  renewals, tax) and Surpriseless budgeting/forecasting. The profile
-  **references** the Assetus asset rather than copying it; insurance-specific
-  attributes (e.g. annual mileage) attach on the ReQuoter side. v1 is single-car,
-  with a graceful fallback to a ReQuoter-local car if Assetus is unavailable.
-- **Drivers[1..N] as a single block.** Every driver — including the
-  proposer/account holder — is an entry in one list; each carries personal
-  details, licence, occupation, and optional convictions/penalty points. Exactly
-  one driver is flagged **primary**, and the user can **switch** which one. There
-  is no separate "you" vs "additional drivers" structure.
-- **Residence address** (the policyholder's).
+- **One Vehicle, sourced from Assetus.** The user **selects a car they already
+  hold** in Assetus or **adds a new one**; a new car is offered for **consented
+  save to Assetus** so the same car drives sneat.app reminders (service,
+  insurance renewals, tax) and Surpriseless budgeting/forecasting. **v1
+  integrates with Assetus** (it is Specified, with a read contract + create
+  APIs). The profile stores a **reference** to the asset (its id) plus a
+  lightweight **display cache** (reg/make/model, re-read live on use) — never a
+  forked copy. **Vehicle identity** (reg, make, model, year) lives in Assetus's
+  typed metadata; **insurance-usage** (annual mileage, class of use, overnight
+  parking, modifications) lives on the ReQuoter side. Single-car in v1.
+- **Drivers[1..N] as a single block.** Every driver is an entry in one list,
+  each carrying personal details, licence, occupation, **own NCB years**, and
+  optional convictions/penalty points. Exactly one driver is flagged **primary**,
+  switchable. The account holder (**proposer**) is normally the primary driver,
+  but a **non-driving proposer** is supported: the proposer's identity/contact
+  lives on the profile, and whether they also appear in the Drivers list is
+  explicit. No separate "you" vs "additional drivers" structure.
+- **Residence address** — one policyholder address by default, with an optional
+  **per-driver override** for a named driver who lives elsewhere.
+- **Cover basics** — the cover **start date** is policy-level; **NCB** is
+  per-driver (above).
 
 Flow order: **Car → Drivers (add 1-N, switch primary) → Address → review**.
 Car-first gives an activation hook; the unified driver block follows. Each step
@@ -94,10 +101,10 @@ types. Per Sneat UX standards, a completed wizard redirects to the profile
 ## MVP Scope
 
 A working, autosaving wizard that captures a **car-quote-ready profile**: one
-vehicle, at least one driver (the primary) with personal details + licence +
-occupation, and a residence address — with resume support and the profile
-persisted via a new `contract` schema. Additional drivers and convictions are
-optional add-more steps. Timeboxed to the single job: "build a reusable profile
+vehicle (selected from or created in Assetus), at least one driver (the primary)
+with personal details + licence + occupation, and a residence address — with
+resume support and the profile persisted via a new `contract` schema. Additional
+drivers and convictions are optional add-more steps. Timeboxed to the single job: "build a reusable profile
 good enough to fill a car quote," nothing product-specific beyond car.
 
 ## Not Doing (and Why)
@@ -117,7 +124,7 @@ good enough to fill a car quote," nothing product-specific beyond car.
 | Must-be-true | Modeling all drivers (incl. the proposer) as one list with a switchable primary cleanly represents real quotes. | Walk 2–3 real quote journeys (sole driver, named driver, multi-driver) against the model. |
 | Should-be-true | Users will finish a multi-step wizard if each step is short and progress autosaves. | Pilot completion-rate with autosave + resume; watch drop-off per step. |
 | Should-be-true | Manual entry (no reg lookup) is acceptable in v1 without killing activation. | Measure time-to-complete the Car step manually; compare to a lookup prototype later. |
-| Must-be-true | Assetus exposes a read contract to list a Space's car assets, and a consented create path to add a new one. | Confirm the Assetus read/create contract (or its absence) before depending on it; design the ReQuoter-local fallback if it's not ready. |
+| Must-be-true | Assetus (Specified, with a read contract + create APIs) is deployed and reachable from ReQuoter, and its typed metadata can carry Vehicle identity (reg/make/model/year). | Confirm Assetus runtime availability + the Vehicle metadata shape before building the Car step; keep a ReQuoter-local fallback only for outages. |
 | Should-be-true | Users will opt in to saving a new car to Assetus once told it powers reminders + budgeting. | Pilot the "add to your Sneat assets?" prompt; measure opt-in rate. |
 | Might-be-true | Collecting convictions/penalty points in onboarding is tolerable, not a deterrent. | Keep it optional; measure skip rate and any drop-off at that step. |
 
@@ -134,13 +141,8 @@ good enough to fill a car quote," nothing product-specific beyond car.
   Cross-ecosystem: the Car step **reads/creates Assetus assets**, which in turn
   feeds the Surpriseless flywheel (assets → insurance/service/tax events).
 - **Dependencies:** Sneat app shell (auth, spaces, UI); `libs/extensions/requoter/contract`;
-  **Assetus** (read a Space's car assets + consented create), with a ReQuoter-local fallback if unavailable.
+  **Assetus** (v1 dependency — read a Space's car assets + consented create; ReQuoter-local fallback only for runtime outages).
 
 ## Open Questions
 
-- Is the account holder always a driver, or can a non-driving proposer arrange cover? (v1 assumes primary driver = proposer.)
-- Residence address: a single policyholder address, or can additional drivers have their own address in v1?
-- Are cover details (cover start date, no-claims bonus) policy-level or per-driver?
-- Does ReQuoter store a reference to the Assetus asset id, or a snapshot copy synced on change?
-- Which car attributes are insurance-specific (live on ReQuoter) vs asset-core (live on Assetus)?
-- Does Assetus already expose a usable read/create contract, or do we ship the ReQuoter-local car first and link to Assetus as a fast-follow?
+None at this time.
