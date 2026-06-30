@@ -1,10 +1,11 @@
-import { IDriver } from '@sneat/extension-requoter-contract';
+import { IDriver, IProposer } from '@sneat/extension-requoter-contract';
 import {
   addDriver,
   CannotRemoveOnlyDriverError,
   removeDriver,
   removeDriverWithReassignment,
   switchPrimary,
+  validateDriversStep,
 } from './drivers-list';
 
 const mk = (id: string, isPrimary = false): IDriver => ({
@@ -59,5 +60,32 @@ describe('removeDriverWithReassignment', () => {
   it('leaves the primary untouched when a non-primary driver is removed', () => {
     const after = removeDriverWithReassignment([mk('d1', true), mk('d2', false)], 'd2');
     expect(after.filter((d) => d.isPrimary).map((d) => d.id)).toEqual(['d1']);
+  });
+});
+
+describe('validateDriversStep', () => {
+  const nonDriving: IProposer = {
+    email: 'pat@example.com',
+    phone: '+353870000001',
+    firstName: 'Pat',
+    lastName: 'Murphy',
+  };
+
+  it('accepts a non-driving proposer who keeps contact while a driver is primary (verifies driver-block#ac:non-driving-proposer-supported)', () => {
+    expect(() => validateDriversStep({ proposer: nonDriving, drivers: [mk('d1', true)] })).not.toThrow();
+  });
+
+  it('rejects when no driver is primary', () => {
+    expect(() => validateDriversStep({ proposer: nonDriving, drivers: [mk('d1', false)] })).toThrow();
+  });
+
+  it('rejects a non-driving proposer missing contact details', () => {
+    const noContact: IProposer = { email: '', phone: '', firstName: 'X', lastName: 'Y' };
+    expect(() => validateDriversStep({ proposer: noContact, drivers: [mk('d1', true)] })).toThrow();
+  });
+
+  it('rejects a driving proposer whose driverId is not in the list', () => {
+    const driving: IProposer = { email: 'a@b.com', phone: '+353870000000', driverId: 'ghost' };
+    expect(() => validateDriversStep({ proposer: driving, drivers: [mk('d1', true)] })).toThrow();
   });
 });

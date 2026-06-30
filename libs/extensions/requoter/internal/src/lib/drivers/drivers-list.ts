@@ -1,7 +1,7 @@
 // Pure drivers-list mutation logic for the driver-block feature.
 // Operates on the profile-data-model IDriver type; no Angular, no I/O.
 
-import { IDriver } from '@sneat/extension-requoter-contract';
+import { IDriver, IProposer } from '@sneat/extension-requoter-contract';
 
 /** Thrown when a removal would empty the drivers list (a profile needs >=1 driver). */
 export class CannotRemoveOnlyDriverError extends Error {
@@ -56,4 +56,32 @@ export function removeDriverWithReassignment(
     }
   }
   return remaining;
+}
+
+/**
+ * Validate the Drivers step invariants: exactly one primary driver; a driving
+ * proposer's driverId resolves to a driver in the list; a non-driving proposer
+ * (no driverId) retains contact details. Throws on violation.
+ */
+export function validateDriversStep(step: {
+  proposer: IProposer;
+  drivers: readonly IDriver[];
+}): void {
+  const primaries = step.drivers.filter((d) => d.isPrimary).length;
+  if (primaries !== 1) {
+    throw new Error(
+      `drivers step: expected exactly one primary driver, found ${primaries}`,
+    );
+  }
+  if (step.proposer.driverId) {
+    if (!step.drivers.some((d) => d.id === step.proposer.driverId)) {
+      throw new Error(
+        `drivers step: proposer.driverId references a driver not in the list`,
+      );
+    }
+  } else if (!step.proposer.email || !step.proposer.phone) {
+    throw new Error(
+      `drivers step: non-driving proposer must retain email and phone`,
+    );
+  }
 }
