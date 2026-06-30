@@ -1,10 +1,10 @@
 ---
 format: https://specscore.md/plan-specification
-status: Draft
+status: Approved
 ---
 # Plan: ReQuoter backend orchestration endpoint
 
-**Status:** Draft
+**Status:** Approved
 **Source Feature:** requoter-backend
 **Date:** 2026-06-30
 **Owner:** alex
@@ -16,8 +16,9 @@ Implements the **greenfield** ReQuoter Go backend module (`requoter/backend/`, n
 exists today) that exposes `POST /v0/requoter/onboard` and orchestrates the
 **existing** canonical-module facades — it re-models nothing. It **reuses** the
 request DTOs `dto4assetus.CreateAssetRequest`/`AddVehicleRecordRequest`,
-`dto4contactus.CreateContactRequest`/`CreatePersonRequest`, and the insurance
-record (see Open Questions), calling `facade4assetus.CreateAsset`/`AddVehicleRecord`,
+`dto4contactus.CreateContactRequest`/`CreatePersonRequest`, and Assetus's insurance
+document + a linked `Calendarius` renewal happening, calling
+`facade4assetus.CreateAsset`/`AddVehicleRecord`,
 `facade4contactus.CreateContact`/`CreateMember`, and the insurance facade. It adds
 only a thin `dal4requoter`/`dbo4requoter` profile store (FillLess composition). The
 module mirrors the `assetus` backend layout and registers via `requoterext.Extension()`.
@@ -65,7 +66,7 @@ Implement `facade4requoter.Onboard` calling, sequentially under one authenticate
 **Depends-On:** 3
 **Status:** planning
 
-Add `dal4requoter`/`dbo4requoter` persisting the profile under `/spaces/{spaceID}/ext/requoter/profiles/{id}` — a thin composition referencing `assetId`/`contactId`s/insurance-record id plus the orphan cover + vehicle-usage fields, no duplication. Assert read-back shows references + orphan fields only.
+Add `dal4requoter`/`dbo4requoter` persisting the profile under `/spaces/{spaceID}/ext/requoter/profiles/{id}` — a thin composition referencing `assetId`/`contactId`s/renewal `happeningId` plus the orphan cover + vehicle-usage fields, no duplication. Assert read-back shows references + orphan fields only.
 
 ### Task 5: Sequential partial-failure contract
 
@@ -73,7 +74,7 @@ Add `dal4requoter`/`dbo4requoter` persisting the profile under `/spaces/{spaceID
 **Depends-On:** 3
 **Status:** planning
 
-Make `Onboard` return the fixed contract — `created` refs (`assetId`, `contactIds`, insurance id, `profileId` as reached) + a `failedStep` — and never report overall success when a step fails. Assert that forcing one facade call to fail surfaces created-so-far + the failed step.
+Make `Onboard` return the fixed contract — `created` refs (`assetId`, `contactIds`, renewal `happeningId`, `profileId` as reached) + a `failedStep` — and never report overall success when a step fails. Assert that forcing one facade call to fail surfaces created-so-far + the failed step.
 
 ### Task 6: Real-stack emulator e2e smoke
 

@@ -16,6 +16,7 @@ Canonical index of all plans in this repository. Each plan is a single Markdown 
 | [onboarding-wizard-flow](onboarding-wizard-flow.md) | Approved | onboarding-wizard-flow | 2026-06-30 | alex |
 | [profile-autofill-review](profile-autofill-review.md) | Approved | profile-autofill-review | 2026-06-30 | alex |
 
+| [requoter-backend](requoter-backend.md) | Approved | requoter-backend | 2026-06-30 | alex |
 ## Recently Closed
 
 None at this time.
