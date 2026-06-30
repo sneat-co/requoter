@@ -50,11 +50,24 @@ Each REQ below is tagged **[P1]** or **[P2]**. Phase 1 proves the FillLess DRY i
 
 **[P2]** When OpenVaultDB is the selected engine, Sneat MUST connect as a **single OpenVaultDB application holding exactly one Connect grant** for the space's namespace; all modules operate within that one grant. The system MUST NOT request a separate per-module or per-product vault grant.
 
+### Integration points (module facades)
+
+Onboarding writes through each canonical module's **own backend facade**, never a ReQuoter-local table. ReQuoter is a frontend extension, so the seam is three-layered: **requoter onboarding (frontend) → Sneat Go backend endpoint → `facade4<module>` call → DALGO store**. The space's storage-engine choice (Phase 2) sits at the **DALGO layer, below these facades** — which is why the facade wiring built in Phase 1 is unchanged by Phase 2 (only the engine DALGO targets differs).
+
+| Record | Module | Backend facade (`<module>/backend/facade4<module>`) |
+|---|---|---|
+| Car | `Assetus` | `CreateAsset` (+ `AddVehicleRecord` for the vehicle detail) |
+| Driver / family person | `contactus` | `CreateContact` / `CreateMember` |
+| Current insurance contract (a happening) | `Calendarius` | `CreateHappening` |
+| FillLess / ReQuoter profile | FillLess | FillLess profile write; consented view for reads |
+
+Each module owns its endpoint path and internal persistence; ReQuoter depends only on these facade entry points and the module's DTO contract. The insurance contract is modelled as a `Calendarius` **happening** (consistent with how eventus models an event as a happening), created via `CreateHappening`.
+
 ### Onboarding creates the space's records in the selected store
 
 #### REQ: onboarding-records-to-selected-store
 
-**[P1; extended in P2]** Completing ReQuoter onboarding MUST create, in the **selected** store: the **car** as an `Assetus` asset, the **drivers/family** as `contactus` people, the **current insurance contract** as a `Calendarius` event, and the **FillLess/ReQuoter profile**. The Calendarius event MUST be created through `Calendarius`'s own endpoints or facade methods (the exact API path is Calendarius's concern), not a ReQuoter-local fallback record. None of these records MUST be written to any store other than the space's selected one.
+**[P1; extended in P2]** Completing ReQuoter onboarding MUST create, in the **selected** store: the **car** as an `Assetus` asset, the **drivers/family** as `contactus` people, the **current insurance contract** as a `Calendarius` happening, and the **FillLess/ReQuoter profile**. Each record MUST be created through its owning module's **backend facade** per the *Integration points* table (`facade4assetus.CreateAsset`/`AddVehicleRecord`, `facade4contactus.CreateContact`/`CreateMember`, `facade4calendarius.CreateHappening`) — never a ReQuoter-local fallback record. Each module's own endpoint and persistence path remain that module's concern. None of these records MUST be written to any store other than the space's selected one.
 
 #### REQ: read-parity-across-engines
 
@@ -65,6 +78,21 @@ Each REQ below is tagged **[P1]** or **[P2]**. Phase 1 proves the FillLess DRY i
 #### REQ: dry-profile-reuse
 
 **[P1]** ReQuoter MUST obtain drivers, vehicle and address from the **consented FillLess view** rather than re-collecting them. Data entered once during onboarding MUST NOT be re-requested from the user to prepare a provider handoff.
+
+#### REQ: reuse-existing-space-records
+
+**[P1]** When the space **already has** matching ecosystem records — an `Assetus` car, `contactus` people — onboarding MUST reuse them (reference the existing asset/contact) rather than creating duplicates. DRY applies across the whole Sneat ecosystem, not just within a single ReQuoter session: a returning user with an existing space sees their car and family pre-filled; only genuinely new facts are collected.
+
+### Standards & UX compliance
+
+#### REQ: ux-standards-compliance
+
+**[P1]** All onboarding UI introduced or changed by this MVP — including the Phase 2 storage-choice step — MUST follow the Sneat platform standards rather than bespoke UX:
+
+- **[Sneat frontend-ux standards](https://github.com/sneat-co/sneat-specs/blob/main/standards/frontend-ux/README.md)** — in particular [`forms.md`](https://github.com/sneat-co/sneat-specs/blob/main/standards/frontend-ux/forms.md) (the storage-choice and onboarding steps are forms), [`states.md`](https://github.com/sneat-co/sneat-specs/blob/main/standards/frontend-ux/states.md) (loading/empty/error states for the facade calls), and [`flows.md`](https://github.com/sneat-co/sneat-specs/blob/main/standards/frontend-ux/flows.md) (every step has an entry → action → exit; no orphaned screens).
+- **[Sneat extension standards](https://github.com/sneat-co/sneat-libs/blob/main/docs/extension-standards/frontend-apps.md)** — extension app wiring and conventions.
+
+The storage-choice step MUST present as a standard Sneat form control (not a custom widget), and MUST surface facade-call failures through the standard error/loading states, not silent failure.
 
 ## Dependencies
 
@@ -138,13 +166,49 @@ When ReQuoter prepares a provider handoff
 Then it reads drivers, vehicle and address from the consented FillLess view
 And the user is not asked to re-enter any of them
 
+### AC: ux-follows-sneat-standards
+
+**[P1]**
+Scenario: Onboarding UI uses standard Sneat form + state patterns
+Given the onboarding flow (including the Phase 2 storage-choice step)
+When a step renders, or a module facade call is in-flight or fails
+Then inputs use standard Sneat form controls per `forms.md`
+And in-flight/failure states use the standard loading/error states per `states.md`
+And each step has a defined entry and exit per `flows.md` (no orphaned screen)
+
+### AC: e2e-new-user-cold-start
+
+**[P1]**
+Scenario: Brand-new Sneat user completes onboarding end-to-end
+Given a brand-new user with no Sneat space, run against the sneat-go backend on Firebase Auth + Firestore emulators
+When they sign up, a family space is created, and they complete ReQuoter onboarding
+Then a new `Assetus` car, `contactus` people, a `Calendarius` happening for the insurance contract, and the FillLess/ReQuoter profile are created via the module facades
+And all records exist in the space's selected store (Firestore emulator in Phase 1)
+
+### AC: e2e-existing-user-reuses-space-data
+
+**[P1]**
+Scenario: Returning user with an existing space reuses car and members
+Given an existing user whose space already has an `Assetus` car and `contactus` members, run against the sneat-go backend on the emulators
+When they start ReQuoter onboarding
+Then the existing car and members are pre-filled from the space, not re-collected
+And onboarding references the existing `Assetus` asset and `contactus` people instead of creating duplicates
+And only genuinely new facts (e.g. current insurance contract) are created
+
 ## Open Questions
 
 None at this time.
 
 ## Rehearse Integration
 
-Rehearse stubs are deferred. The ACs are testable in principle (store-selection recorded before record creation, cloud default, engine-agnostic persistence, single grant, records-in-selected-store, cross-engine read parity, enter-once reuse), but the implementation surfaces (the sneat.app store engine abstraction, the OpenVaultDB/InGitDB adapter, and the Calendarius/Assetus/contactus write paths from onboarding) do not exist yet. Stubs will be scaffolded during planning/implementation. No `_tests/` stubs are created at specify time.
+**E2E runs against the real stack: the `sneat-go` backend on Firebase Auth + Firestore emulators** — not mocks. This mirrors the proven eventus / rsvp-express harness (boot `sneat-go` via root `main.go`/`sneatmain.Main` so the extension's `/v0/api4*` routes register; emulators via `firebase emulators:start --only auth,firestore --project demo-*`; seed by minting an emulator token → `init_user_record` → `create_space`, then drive the module endpoints) and the same-origin SPA pattern in `gameboard/frontend/apps/gameboard-app-e2e`. In **Phase 1 the Firestore emulator *is* the "Sneat cloud" store**, so the cloud-path ACs are exercised for real; the facade write paths (`facade4assetus`, `facade4contactus`, `facade4calendarius.CreateHappening`) are called through the backend, not stubbed.
+
+Two e2e journeys are required (see ACs `e2e-new-user-cold-start` and `e2e-existing-user-reuses-space-data`):
+
+1. **New user, cold start** — no existing space; onboarding creates space + car + members + insurance happening + profile via the facades, all landing in the Firestore emulator.
+2. **Existing user with populated space** — space already has an `Assetus` car and `contactus` members; onboarding reuses them (no duplicates) and only creates genuinely new facts.
+
+Phase 2 adds a third axis: re-run both journeys with the storage engine set to a local **OpenVaultDB/InGitDB** vault and assert read parity against the Firestore-emulator run. `_tests/` stubs are scaffolded during planning (one per AC); no stubs are written at specify time. The store-engine abstraction and OpenVaultDB/InGitDB adapter do not exist yet and are built in their respective phases.
 
 ---
 *This document follows the https://specscore.md/feature-specification*
