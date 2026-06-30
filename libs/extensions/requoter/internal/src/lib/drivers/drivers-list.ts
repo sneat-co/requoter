@@ -15,3 +15,11 @@ export function removeDriver(
 ): IDriver[] {
   return drivers.filter((d) => d.id !== driverId);
 }
+
+/** Make `driverId` the sole primary driver, clearing every other driver's flag. */
+export function switchPrimary(
+  drivers: readonly IDriver[],
+  driverId: string,
+): IDriver[] {
+  return drivers.map((d) => ({ ...d, isPrimary: d.id === driverId }));
+}

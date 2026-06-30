@@ -1,5 +1,5 @@
 import { IDriver } from '@sneat/extension-requoter-contract';
-import { addDriver, removeDriver } from './drivers-list';
+import { addDriver, removeDriver, switchPrimary } from './drivers-list';
 
 const mk = (id: string, isPrimary = false): IDriver => ({
   id,
@@ -21,5 +21,14 @@ describe('addDriver / removeDriver', () => {
 
     const removed = removeDriver(withB, 'd2');
     expect(removed.map((d) => d.id)).toEqual(['d1']);
+  });
+});
+
+describe('switchPrimary', () => {
+  it('moves the primary flag to the target and clears all others (verifies driver-block#ac:switch-primary-moves-flag)', () => {
+    const drivers = [mk('d1', true), mk('d2', false), mk('d3', false)];
+    const after = switchPrimary(drivers, 'd2');
+    expect(after.filter((d) => d.isPrimary).map((d) => d.id)).toEqual(['d2']);
+    expect(after).toHaveLength(3);
   });
 });
