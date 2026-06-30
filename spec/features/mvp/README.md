@@ -7,7 +7,7 @@ status: Approved
 
 > [SpecScore.**Studio**](https://specscore.studio): | [Explore](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/mvp?op=explore) | [Edit](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/mvp?op=edit) | [Ask question](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/mvp?op=ask) | [Request change](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/mvp?op=request-change) |
 **Status:** Approved
-**Source Ideas:** — <!-- source idea is cross-repo: sneat-co/backstage `filless-openvaultdb`; the linter can't bidirectionally link across repos, so this stays `—` and the Idea is cited in prose. -->
+**Source Ideas:** —
 
 ## Summary
 
