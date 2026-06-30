@@ -7,18 +7,26 @@ facades to create a quote-ready profile in one call. Implements the approved
 
 ## Status (2026-06-30)
 
-**Builds + `go vet` clean. Real-Firestore e2e PASSES** for car + drivers + profile.
+**Builds + `go vet` clean. Real-Firestore e2e PASSES end-to-end** —
+car + insurance-document + driver + profile all persisted to a live database.
 
 | Step | State |
 |---|---|
 | Module skeleton + `requoterext.Extension()` | ✅ done |
 | `POST /v0/requoter/onboard` handler + DTO | ✅ done |
-| Car → `facade4assetus.CreateAsset` | ✅ done, persists to Firestore |
+| Car → `facade4assetus.CreateAsset` (vehicle) | ✅ done, persists to Firestore |
+| **Insurance policy → `facade4assetus.CreateAsset`** (document, `extra.InsuredAssetID`→car) | ✅ done, persists to Firestore |
 | Drivers → `facade4contactus.CreateMember` | ✅ done, persists to Firestore |
 | Profile store (`dal4requoter`/`dbo4requoter`, FillLess composition) | ✅ done, persists + read back |
-| Renewal happening → `facade4calendarius.CreateHappening` | ⚠️ code correct; blocked by an upstream bug (below) |
-| Insurance **document** on the car (Assetus) | ⏳ pending the Assetus doc-add facade — the Assetus agent signals readiness via the **assetus repo README** |
+| Renewal reminder | ✅ via the insurance document's `expiresOn` + Assetus `GET /v0/assetus/expiring_documents` (no Calendarius happening) |
 | Register `requoterext.Extension()` in `sneat-go-backend` | ⏳ pending (one-line add + go.mod `replace`/`require`) |
+| Drop the local `replace … => ../../assetus/backend` | ⏳ pending Assetus publishing the document types (post-`v0.1.0`) |
+
+The Calendarius **renewal happening was retired**: the Assetus integration
+contract makes the policy document's `expiresOn` (+ the `expiring_documents`
+read API) the renewal mechanism, which is simpler and also avoids the
+`GenerateNewSpaceModuleItemKey` emulator bug. Re-add a happening only if a
+calendar entry is wanted in addition (then the upstream fix below is needed).
 
 ## Run the e2e
 
