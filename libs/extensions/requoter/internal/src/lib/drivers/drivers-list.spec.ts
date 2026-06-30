@@ -3,6 +3,7 @@ import {
   addDriver,
   CannotRemoveOnlyDriverError,
   removeDriver,
+  removeDriverWithReassignment,
   switchPrimary,
 } from './drivers-list';
 
@@ -45,5 +46,18 @@ describe('removeDriver one-driver floor', () => {
 
   it('still removes when more than one driver remains', () => {
     expect(removeDriver([mk('d1', true), mk('d2')], 'd2').map((d) => d.id)).toEqual(['d1']);
+  });
+});
+
+describe('removeDriverWithReassignment', () => {
+  it('promotes a remaining driver when the removed one was primary (verifies driver-block#ac:removing-primary-reassigns-primary)', () => {
+    const after = removeDriverWithReassignment([mk('d1', true), mk('d2', false)], 'd1');
+    expect(after.map((d) => d.id)).toEqual(['d2']);
+    expect(after.filter((d) => d.isPrimary).map((d) => d.id)).toEqual(['d2']);
+  });
+
+  it('leaves the primary untouched when a non-primary driver is removed', () => {
+    const after = removeDriverWithReassignment([mk('d1', true), mk('d2', false)], 'd2');
+    expect(after.filter((d) => d.isPrimary).map((d) => d.id)).toEqual(['d1']);
   });
 });

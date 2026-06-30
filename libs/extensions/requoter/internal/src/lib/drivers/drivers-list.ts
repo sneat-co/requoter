@@ -38,3 +38,22 @@ export function switchPrimary(
 ): IDriver[] {
   return drivers.map((d) => ({ ...d, isPrimary: d.id === driverId }));
 }
+
+/**
+ * Remove a driver; if it was the primary, promote a remaining driver so exactly
+ * one primary always remains. Honours the one-driver floor via removeDriver.
+ */
+export function removeDriverWithReassignment(
+  drivers: readonly IDriver[],
+  driverId: string,
+): IDriver[] {
+  const removed = drivers.find((d) => d.id === driverId);
+  const remaining = removeDriver(drivers, driverId);
+  if (removed?.isPrimary && remaining.length > 0 && !remaining.some((d) => d.isPrimary)) {
+    const promoteId = remaining[0].id;
+    if (promoteId) {
+      return switchPrimary(remaining, promoteId);
+    }
+  }
+  return remaining;
+}
