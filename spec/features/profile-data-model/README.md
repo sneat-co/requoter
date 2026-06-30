@@ -11,7 +11,7 @@ status: In Review
 
 ## Summary
 
-The shared contract schema the wizard writes and autofill reads: Profile aggregate, Driver (primary flag, NCB, convictions), Address with per-driver override, vehicle reference, cover basics.
+The shared contract schema the wizard writes and autofill reads: many Profiles per Space, each with a proposer (linking to a driver when they drive), a drivers list (primary flag, NCB, convictions), an address with per-driver override, a vehicle reference, and a policy-level cover start date.
 
 ## Problem
 
@@ -23,42 +23,59 @@ wizard, the backend, and the autofill Features all speak the same vocabulary.
 
 ## Behavior
 
+> Field lists below are the **v1 required core**, derived from the AXA/AA mock
+> forms (`fixtures/mock-insurers/`). The schema is **extensible** — optional
+> fields are added as real forms demand — but these are the fields v1 commits to.
+
 ### Profile aggregate
 
 #### REQ: profile-aggregate
 
-The schema defines a per-Space `Profile` aggregate holding: a `proposer`
-(account-holder identity), a list of `drivers`, one `vehicle` reference, a
-residence `address`, and policy-level `coverStartDate`. It is persisted under the
-Space (mirroring the Sneat module pattern) and exposes a stable shape the autofill
-`profile-api` reads.
+A Space holds **zero or more** `Profile` aggregates, each identified by a stable
+`id` (e.g. own car vs a "what if I buy X" prospective quote). A `Profile` holds:
+a `proposer`, a `drivers` list (1..N), one `vehicle` reference, a residence
+`address`, and a policy-level `coverStartDate`. Profiles persist under the Space
+(mirroring the Sneat module pattern); the autofill `profile-api` selects a profile
+by `id`.
+
+### Proposer
+
+#### REQ: proposer
+
+The `proposer` is the account-holder identity and the home of **contact** details:
+`firstName`, `lastName`, `email`, `phone`. When the proposer drives, the proposer
+carries a `driverId` linking to an entry in the `drivers` list and does **not**
+duplicate that driver's name/DOB/licence. When the proposer does not drive, the
+proposer holds name + contact only, carries no `driverId`, and is absent from the
+`drivers` list.
 
 ### Driver
 
 #### REQ: driver-type
 
-A `Driver` carries personal details, licence (type, number, years held),
-occupation, **own `ncbYears`**, an optional list of convictions/penalty points,
-and an `isPrimary` flag. Exactly one driver in a profile has `isPrimary = true`.
-The `proposer` may reference a driver in the list or stand alone (non-driving
-proposer).
+A `Driver` carries: personal `{title, firstName, lastName, dateOfBirth,
+maritalStatus}`; `licence {type, number, yearsHeld, countryOfIssue}`; `occupation
+{title, employmentStatus}`; **own `ncbYears`**; an optional `convictions` list of
+`{offence, date, penaltyPoints, banMonths}`; and an `isPrimary` flag. Exactly one
+driver in a profile has `isPrimary = true`.
 
 ### Address with per-driver override
 
 #### REQ: address-type
 
-The profile has one residence `address`; a `Driver` may carry an optional
-`addressOverride`. Resolving a driver's address yields the override when present,
-else the profile address.
+An `Address` is `{eircode, line1, line2, town, county}`. The profile has one
+residence `address`; a `Driver` may carry an optional `addressOverride`. Resolving
+a driver's address yields the override when present, else the profile address.
 
 ### Vehicle reference
 
 #### REQ: vehicle-reference
 
-The profile references the car by Assetus `assetId` plus a small `displayCache`
-(reg, make, model) and an `ownership` marker (`owned` | `prospective`). It does
-**not** embed a forked copy of the asset; insurance-usage fields (annual mileage,
-class of use, parking, modifications) live here on the profile side.
+The profile references the car by Assetus `assetId`, an `ownership` marker
+(`owned` | `prospective`), and a small `displayCache {reg, make, model, year}`. It
+does **not** embed a forked copy of the asset. Insurance-usage fields —
+`{annualMileage, classOfUse, overnightParking, modifications}` — live here on the
+profile side, not in Assetus.
 
 ## Acceptance Criteria
 
@@ -90,12 +107,30 @@ Given a profile with multiple drivers
 When each driver is inspected
 Then `ncbYears` and any convictions/penalty points are attributes of the individual driver, not of the profile.
 
+### AC: driving proposer links without duplicating
+
+Scenario: proposer is also a driver
+Given a proposer who drives
+When the profile is inspected
+Then the proposer carries contact details plus a `driverId` to a drivers-list entry, and the proposer record does not duplicate that driver's name/DOB/licence.
+
+### AC: non-driving proposer keeps contact, no driver link
+
+Scenario: proposer does not drive
+Given a proposer marked as not a driver
+When the profile is inspected
+Then the proposer holds name + contact, carries no `driverId`, and is absent from the drivers list while the list still has a primary driver.
+
+### AC: a Space can hold multiple profiles
+
+Scenario: multiple quote profiles
+Given a Space with an owned-car profile
+When the user creates a second profile for a prospective car
+Then both profiles coexist under the Space, each addressable by its own `id`.
+
 ## Open Questions
 
 None at this time.
-
----
-*This document follows the https://specscore.md/feature-specification*
 
 ---
 *This document follows the https://specscore.md/feature-specification*
