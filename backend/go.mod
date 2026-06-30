@@ -7,7 +7,6 @@ require (
 	github.com/dal-go/dalgo v0.62.8
 	github.com/dal-go/dalgo2firestore v0.8.7
 	github.com/sneat-co/assetus/backend v0.1.0
-	github.com/sneat-co/calendarius/backend v0.2.1
 	github.com/sneat-co/contactus-ext/backend v0.1.0
 	github.com/sneat-co/contactus/backend v0.1.2
 	github.com/sneat-co/sneat-core-modules v0.39.1
@@ -62,3 +61,5 @@ require (
 	google.golang.org/grpc v1.81.1 // indirect
 	google.golang.org/protobuf v1.36.11 // indirect
 )
+
+replace github.com/sneat-co/assetus/backend => ../../assetus/backend

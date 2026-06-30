@@ -72,9 +72,9 @@ func (v OnboardRequest) Validate() error {
 // failure, FailedStep names the step that failed and the other fields carry the
 // records created so far.
 type OnboardResponse struct {
-	AssetID     string   `json:"assetID,omitempty"`
-	ContactIDs  []string `json:"contactIDs,omitempty"`
-	HappeningID string   `json:"happeningID,omitempty"`
-	ProfileID   string   `json:"profileID,omitempty"`
-	FailedStep  string   `json:"failedStep,omitempty"`
+	AssetID        string   `json:"assetID,omitempty"`
+	ContactIDs     []string `json:"contactIDs,omitempty"`
+	InsuranceDocID string   `json:"insuranceDocID,omitempty"`
+	ProfileID      string   `json:"profileID,omitempty"`
+	FailedStep     string   `json:"failedStep,omitempty"`
 }

@@ -53,14 +53,11 @@ func TestOnboard_AgainstFirestoreEmulator(t *testing.T) {
 		SpaceRequest: dto4spaceus.SpaceRequest{SpaceID: spaceID},
 		Car:          dto4requoter.OnboardCar{Name: "12-D-3456 Toyota Corolla", Make: "Toyota", Model: "Corolla"},
 		Drivers:      []dto4requoter.OnboardDriver{{FirstName: "Jane", LastName: "Doe", IsPrimary: true}},
-		// NOTE: RenewalDate is intentionally omitted so the renewal-happening step
-		// is skipped. The happening CODE path is correct, but creating a happening
-		// currently hits a known platform bug in
-		// sneat-core-modules/spaceus/dal4spaceus/space_module_item_key_generator.go:25
-		// (GenerateNewSpaceModuleItemKey treats tx.Exists's (false,nil) "key is
-		// free" result as a non-not-found error and loops to "too many attempts").
-		// Re-enable the renewal assertion once that upstream fix lands.
-		Insurance: dto4requoter.OnboardInsurance{Insurer: "AXA"},
+		// The insurance policy is created as an Assetus DOCUMENT asset linked to the
+		// car (extra.InsuredAssetID); its expiresOn drives Assetus's renewal-reminder
+		// read API. No Calendarius happening is created (so this path does not hit the
+		// known GenerateNewSpaceModuleItemKey emulator bug).
+		Insurance: dto4requoter.OnboardInsurance{Insurer: "AXA", PolicyNumber: "AXA-12345", RenewalDate: "2027-01-15"},
 	}
 
 	resp, err := Onboard(userCtx, req)
@@ -76,6 +73,9 @@ func TestOnboard_AgainstFirestoreEmulator(t *testing.T) {
 	if len(resp.ContactIDs) != 1 {
 		t.Errorf("expected 1 contact, got %d", len(resp.ContactIDs))
 	}
+	if resp.InsuranceDocID == "" {
+		t.Error("no insuranceDocID (insurance document not created)")
+	}
 
 	// Read the profile back from Firestore and assert it composes references to
 	// the canonical records the orchestration created in the real database.
@@ -89,8 +89,11 @@ func TestOnboard_AgainstFirestoreEmulator(t *testing.T) {
 	if len(profile.Data.ContactIDs) != 1 {
 		t.Errorf("profile.ContactIDs len = %d, want 1", len(profile.Data.ContactIDs))
 	}
-	t.Logf("ONBOARD OK (real Firestore): car asset=%s, %d contact(s)=%v, profile=%s",
-		resp.AssetID, len(resp.ContactIDs), resp.ContactIDs, resp.ProfileID)
+	if profile.Data.InsuranceDocID != resp.InsuranceDocID {
+		t.Errorf("profile.InsuranceDocID = %q, want %q", profile.Data.InsuranceDocID, resp.InsuranceDocID)
+	}
+	t.Logf("ONBOARD OK (real Firestore): car=%s, insurance-doc=%s, %d contact(s)=%v, profile=%s",
+		resp.AssetID, resp.InsuranceDocID, len(resp.ContactIDs), resp.ContactIDs, resp.ProfileID)
 }
 
 // seedSpace inserts a family space whose member is userID, satisfying the

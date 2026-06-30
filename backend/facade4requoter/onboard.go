@@ -6,10 +6,8 @@ import (
 	"github.com/dal-go/dalgo/dal"
 	"github.com/sneat-co/assetus/backend/const4assetus"
 	"github.com/sneat-co/assetus/backend/dto4assetus"
+	"github.com/sneat-co/assetus/backend/extras4assetus"
 	"github.com/sneat-co/assetus/backend/facade4assetus"
-	"github.com/sneat-co/calendarius/backend/dbo4calendarius"
-	"github.com/sneat-co/calendarius/backend/dto4calendarius"
-	"github.com/sneat-co/calendarius/backend/facade4calendarius"
 	"github.com/sneat-co/contactus-ext/backend/contactusmodels/briefs4contactus"
 	"github.com/sneat-co/contactus/backend/dal4contactus"
 	"github.com/sneat-co/contactus/backend/dto4contactus"
@@ -26,18 +24,18 @@ import (
 	"github.com/strongo/strongoapp/person"
 )
 
-// Onboard creates a quote-ready profile for the space in a single call.
-//
-// MVP milestone 1 persists the ReQuoter/FillLess profile (the requoter-owned
-// composition record). The cross-module orchestration is wired next, sequentially
-// under this same authenticated context, each created id accumulated into the
-// response and response.FailedStep set on a mid-sequence failure:
-//   - car   -> facade4assetus.CreateAsset (+ AddVehicleRecord)
-//   - driver -> facade4contactus.CreateMember (one per driver/family member)
-//   - insurance -> Assetus insurance document on the car (reusing
-//     standardDocTypesByID.insurance) via the Assetus document-add facade; the
-//     Assetus agent signals readiness via a README in the assetus repo
-//   - renewal -> facade4calendarius.CreateHappening (linked to the insurance doc)
+// Onboard creates a quote-ready profile for the space in a single call,
+// orchestrating the canonical-module facades sequentially under one authenticated
+// context. Each created id is accumulated into the response; response.FailedStep
+// is set on a mid-sequence failure:
+//   - car       -> facade4assetus.CreateAsset (category=vehicles, type=car)
+//   - driver    -> facade4contactus.CreateMember (one per driver/family member)
+//   - insurance -> facade4assetus.CreateAsset (category=document, type=insurance)
+//     with extra.InsuredAssetID linking the policy to the car, per the Assetus
+//     ReQuoter integration contract. The document's expiresOn + Assetus's
+//     expiring_documents read API is the renewal-reminder mechanism, so no
+//     separate Calendarius happening is created in the MVP.
+//   - profile   -> dal4requoter, the FillLess composition referencing the above.
 func Onboard(ctx facade.ContextWithUser, request dto4requoter.OnboardRequest) (response dto4requoter.OnboardResponse, err error) {
 	if err = request.Validate(); err != nil {
 		return
@@ -81,37 +79,34 @@ func Onboard(ctx facade.ContextWithUser, request dto4requoter.OnboardRequest) (r
 		response.ContactIDs = append(response.ContactIDs, contact.ID)
 	}
 
-	// 3. Renewal happening — a single Calendarius happening for the policy renewal.
-	//    (The insurance document on the car asset is wired once the Assetus
-	//    document-add facade lands — the Assetus agent signals via its repo README.)
-	if request.Insurance.RenewalDate != "" {
-		happReq := dto4calendarius.CreateHappeningRequest{
+	// 3. Insurance policy — an Assetus DOCUMENT asset (category=document,
+	//    type=insurance) linked to the car via extra.InsuredAssetID. Per the Assetus
+	//    ReQuoter integration contract, expiresOn + Assetus's expiring_documents API
+	//    is the renewal-reminder mechanism (no separate Calendarius happening).
+	if request.Insurance.PolicyNumber != "" || request.Insurance.Insurer != "" || request.Insurance.RenewalDate != "" {
+		docReq := dto4assetus.CreateAssetRequest{
 			SpaceRequest: request.SpaceRequest,
-			Happening: &dbo4calendarius.HappeningBrief{
-				HappeningBase: dbo4calendarius.HappeningBase{
-					Type:   dbo4calendarius.HappeningTypeSingle,
-					Status: dbo4calendarius.HappeningStatusActive,
-					Title:  "Insurance renewal",
-					Slots: map[string]*dbo4calendarius.HappeningSlot{
-						"s1": {
-							HappeningSlotTiming: dbo4calendarius.HappeningSlotTiming{
-								Timing: dbo4calendarius.Timing{
-									Start: dbo4calendarius.DateTime{Date: request.Insurance.RenewalDate, Time: "09:00"},
-									End:   dbo4calendarius.DateTime{Time: "09:30"},
-								},
-								Repeats: dbo4calendarius.RepeatPeriodOnce,
-							},
-						},
-					},
-				},
-			},
+			Name:         "Insurance policy",
+			Category:     const4assetus.CategoryDocument,
+			Type:         const4assetus.TypeDocumentInsurance,
 		}
-		var happResp dto4calendarius.CreateHappeningResponse
-		if happResp, err = facade4calendarius.CreateHappening(ctx, happReq); err != nil {
-			response.FailedStep = "renewal"
+		docExtra := &extras4assetus.AssetDocumentExtra{
+			DocType:        const4assetus.TypeDocumentInsurance,
+			Number:         request.Insurance.PolicyNumber,
+			IssuedBy:       request.Insurance.Insurer,
+			ExpiresOn:      request.Insurance.RenewalDate,
+			InsuredAssetID: response.AssetID,
+		}
+		if err = docReq.SetExtra(extras4assetus.AssetExtraTypeDocument, docExtra); err != nil {
+			response.FailedStep = "insurance"
 			return
 		}
-		response.HappeningID = happResp.ID
+		var docResp dto4assetus.CreateAssetResponse
+		if docResp, err = facade4assetus.CreateAsset(ctx, docReq); err != nil {
+			response.FailedStep = "insurance"
+			return
+		}
+		response.InsuranceDocID = docResp.ID
 	}
 
 	profileID := random.ID(9)
@@ -129,7 +124,7 @@ func Onboard(ctx facade.ContextWithUser, request dto4requoter.OnboardRequest) (r
 				WithSpaceIDs:   dbmodels.WithSpaceIDs{SpaceIDs: []coretypes.SpaceID{request.SpaceID}},
 				AssetID:        response.AssetID,
 				ContactIDs:     response.ContactIDs,
-				HappeningID:    response.HappeningID,
+				InsuranceDocID: response.InsuranceDocID,
 				CoverStartDate: request.Insurance.RenewalDate,
 				AnnualMileage:  request.Car.AnnualMileage,
 				ClassOfUse:     request.Car.ClassOfUse,

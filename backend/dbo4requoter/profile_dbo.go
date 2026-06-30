@@ -16,10 +16,11 @@ type ProfileDbo struct {
 	dbmodels.WithUserIDs
 	dbmodels.WithSpaceIDs
 
-	// References to canonical records.
-	AssetID     string   `json:"assetID,omitempty" firestore:"assetID,omitempty"`
-	ContactIDs  []string `json:"contactIDs,omitempty" firestore:"contactIDs,omitempty"`
-	HappeningID string   `json:"happeningID,omitempty" firestore:"happeningID,omitempty"`
+	// References to canonical records (the insurance policy + the car are both
+	// Assetus assets; the policy links to the car via its extra.InsuredAssetID).
+	AssetID        string   `json:"assetID,omitempty" firestore:"assetID,omitempty"`
+	ContactIDs     []string `json:"contactIDs,omitempty" firestore:"contactIDs,omitempty"`
+	InsuranceDocID string   `json:"insuranceDocID,omitempty" firestore:"insuranceDocID,omitempty"`
 
 	// Orphan fields owned by no canonical module.
 	CoverStartDate string `json:"coverStartDate,omitempty" firestore:"coverStartDate,omitempty"`
