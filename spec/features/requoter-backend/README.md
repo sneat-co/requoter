@@ -30,7 +30,8 @@ The endpoint is a thin orchestrator: it authenticates, resolves the space, and
 calls each canonical module's own backend facade in sequence — it owns no copy of
 those modules' data. It mirrors the established sneat-go module layout (`assetus`
 as the template): `requoter/backend/{const4requoter, dto4requoter,
-facade4requoter, api4requoter, requoterext}`.
+facade4requoter, api4requoter, requoterext}`, plus `dal4requoter`/`dbo4requoter`
+for the requoter profile store (see *Profile persistence*).
 
 ### Onboarding endpoint
 
@@ -38,8 +39,9 @@ facade4requoter, api4requoter, requoterext}`.
 
 The module MUST expose `POST /v0/requoter/onboard`, authenticated and space-scoped,
 accepting one onboarding request (the car, the drivers/family, and the current
-insurance contract) and returning a result that references the records it created.
-It MUST use the standard sneat-go handler pattern
+insurance contract) and returning a result that references the records it created
+(the canonical-module ids **and** the created `profileId`). It MUST use the
+standard sneat-go handler pattern
 (`apicore.VerifyAuthenticatedRequestAndDecodeBody` → facade → `apicore.ReturnJSON`).
 
 ### Facade orchestration
@@ -61,9 +63,10 @@ Because the codebase has **no cross-module transaction primitive**, the orchestr
 calls the facades sequentially (each opens its own dal worker transaction). On a
 failure partway through, the response MUST identify which records were created and
 which step failed via a **fixed contract** — named `created` references (the ids
-produced so far: `assetId`, `contactIds`, `happeningId`) and a `failedStep`
-identifier — so the result is testable, not free-form prose. The endpoint MUST NOT
-report overall success when any step failed.
+produced so far: `assetId`, `contactIds`, `happeningId`, and `profileId` when the
+profile write is reached) and a `failedStep` identifier — so the result is
+testable, not free-form prose. The endpoint MUST NOT report overall success when
+any step failed.
 
 **Scope boundary (create-only):** this Feature deliberately covers **creation**
 only. The returning-user **reuse/idempotency** path — referencing an existing
@@ -80,6 +83,22 @@ The module MUST be packaged as a sneat-go extension
 registered into the running server (either the `standard_extensions` list or the
 `sneatmain` extras), so `/v0/requoter/*` is served and the extension's CORS
 known-hosts are applied. Unauthenticated requests MUST be rejected.
+
+### Profile persistence (FillLess approach)
+
+#### REQ: profile-store
+
+Onboarding MUST persist a ReQuoter/FillLess **profile** under
+`/spaces/{spaceID}/ext/requoter/profiles/{profileID}` via dalgo
+(`dal4requoter`/`dbo4requoter`), following the **FillLess approach**: the profile
+is a **thin composition**, not a fork. It holds **references** to the canonical
+records it created (`assetId`, the driver/family `contactId`s, the `happeningId`)
+plus only the **orphan fields** no canonical module owns — the policy-level cover
+(`coverStartDate`) and the vehicle-usage fields (`annualMileage`, `classOfUse`,
+`overnightParking`, `modifications`). It MUST NOT duplicate data already owned by
+`Assetus`/`contactus`/`Calendarius`; reading the profile composes a consented view
+over those modules. The profile shape mirrors `IProfileDbo` from
+`@sneat/extension-requoter-contract`.
 
 ## Acceptance Criteria
 
@@ -104,6 +123,13 @@ Given onboarding where one facade call (e.g. `CreateHappening`) fails after earl
 When the endpoint returns
 Then the response identifies the records already created and the step that failed, and does not report overall success.
 
+### AC: profile-persisted-as-composition (verifies REQ:profile-store)
+
+Scenario: profile is a thin reference composition
+Given a completed onboarding call
+When the profile is read back from `/spaces/{spaceID}/ext/requoter/profiles/{profileID}`
+Then it contains references (`assetId`, `contactId`s, `happeningId`) plus the orphan cover/usage fields (`coverStartDate`, `annualMileage`, `classOfUse`, `overnightParking`, `modifications`), and does not duplicate the canonical records' own owned data.
+
 ### AC: endpoint-registered-and-authenticated (verifies REQ:module-registration)
 
 Scenario: the route is served and guarded
@@ -113,19 +139,9 @@ Then it is rejected as unauthenticated; and an authenticated member request is r
 
 ## Open Questions
 
-- **Where does the ReQuoter/FillLess profile persist?** The MVP feature lists "the
-  FillLess/ReQuoter profile" among the records onboarding creates, but its
-  persistence owner is **undecided and tied to the FillLess architecture** (FillLess
-  is the consent + field-mapping broker that may own the profile and orphan identity
-  fields). Options: **(a)** requoter-backend persists an `IProfileDbo` (references to
-  `assetId`/`contactId`s/happening id plus cover + vehicle-usage fields) under
-  `/spaces/{spaceID}/ext/requoter/profiles/{id}` — which adds `dal4requoter`/`dbo4requoter`;
-  **(b)** FillLess owns the profile and requoter only orchestrates the canonical
-  modules; **(c)** the profile is virtual, composed on read from the module records
-  plus the FillLess view. This is a genuine design fork for the human to decide.
-  Until it is resolved, this Feature scopes **only** the orchestration of the three
-  canonical-module facades; a profile-store REQ (and where the policy-level cover and
-  vehicle-usage fields live) is deliberately deferred.
+None at this time. *(Resolved: the profile is persisted by requoter under
+`/spaces/{spaceID}/ext/requoter/...` using the FillLess composition approach — see
+REQ:profile-store. Option (a) of the original fork.)*
 
 ## Rehearse Integration
 
