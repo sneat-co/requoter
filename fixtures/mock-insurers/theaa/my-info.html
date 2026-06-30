@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en-IE">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>The AA — Car Insurance Journey: My info (mock)</title>
+  <style>
+    :root { --aa: #ffcc00; --ink: #15151c; --line: #d7d7e0; }
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+           margin: 0; color: var(--ink); background: #fafafc; }
+    header { background: var(--ink); color: var(--aa); padding: 14px 24px; font-weight: 800; letter-spacing: .5px; }
+    .wrap { max-width: 680px; margin: 24px auto; background: #fff; border: 1px solid var(--line);
+            border-radius: 12px; padding: 28px 32px; }
+    h1 { font-size: 1.35rem; margin: 0 0 2px; }
+    .progress { color: #777; font-size: .82rem; margin-bottom: 22px; }
+    /* Material-ish floating-label controlled fields */
+    .mat-field { position: relative; margin: 0 0 26px; }
+    .mat-field input, .mat-field select {
+      width: 100%; padding: 18px 12px 8px; border: 1px solid var(--line);
+      border-radius: 4px; font-size: 1rem; background: #fff; }
+    .mat-label { position: absolute; left: 12px; top: 14px; color: #888; font-size: 1rem;
+                 pointer-events: none; transition: .15s; }
+    .mat-field.filled .mat-label, .mat-field:focus-within .mat-label {
+      top: 4px; font-size: .7rem; color: #555; }
+    .loading { color: #999; padding: 30px 0; text-align: center; }
+    .nav { display: flex; justify-content: space-between; margin-top: 8px; }
+    button { background: var(--aa); color: var(--ink); border: none; padding: 12px 26px;
+             border-radius: 24px; font-size: 1rem; font-weight: 700; cursor: pointer; }
+    button.back { background: #eee; }
+    #result { margin-top: 16px; padding: 12px; background: #fffbe6; border-radius: 6px;
+              font-family: ui-monospace, monospace; font-size: .8rem; white-space: pre-wrap; display: none; }
+  </style>
+</head>
+<body>
+  <header>THE AA <span style="color:#fff;font-weight:400">— Car Insurance</span></header>
+  <div class="wrap">
+    <h1>My info</h1>
+    <p class="progress" id="progress">Step 3 of 6</p>
+    <!-- The form is rendered asynchronously by JS, like the real SPA journey. -->
+    <form id="aa-journey" novalidate>
+      <div class="loading" id="loading">Loading your details…</div>
+      <div id="step-host"></div>
+      <div class="nav" id="nav" style="display:none">
+        <button type="button" class="back" id="back">Back</button>
+        <button type="button" id="next">Continue</button>
+      </div>
+    </form>
+    <div id="result"></div>
+  </div>
+
+  <script>
+  (function () {
+    // --- Controlled-form model (mimics React/Angular: state is the source of truth) ---
+    const state = {};                 // controlName -> value
+    let stepIndex = 0;
+
+    // Deliberately unhelpful attributes: no `name`, opaque ids, label only via aria-labelledby.
+    const STEPS = [
+      { title: 'About you', fields: [
+        { c: 'title',        label: 'Title',          type: 'select',
+          opts: ['', 'Mr', 'Mrs', 'Ms', 'Miss', 'Dr'] },
+        { c: 'firstName',    label: 'First name',     type: 'text' },
+        { c: 'lastName',     label: 'Last name',      type: 'text' },
+        { c: 'dob',          label: 'Date of birth',  type: 'date' },
+        { c: 'email',        label: 'Email',          type: 'email' },
+        { c: 'mobile',       label: 'Mobile',         type: 'tel' },
+        { c: 'eircode',      label: 'Eircode',        type: 'text' },
+      ]},
+      { title: 'Your car & licence', fields: [
+        { c: 'licenceType',  label: 'Licence type',   type: 'select',
+          opts: ['', 'Full Irish/EU', 'Provisional', 'Full UK', 'International'] },
+        { c: 'ncbYears',     label: 'No claims bonus (years)', type: 'select',
+          opts: ['', '0', '1', '2', '3', '4', '5+'] },
+        { c: 'vehicleReg',   label: 'Vehicle reg',    type: 'text' },
+        { c: 'annualMileage',label: 'Annual mileage', type: 'number' },
+        { c: 'coverStart',   label: 'Cover start date', type: 'date' },
+      ]},
+    ];
+
+    const host = document.getElementById('step-host');
+    let matSeq = 0;   // opaque id counter, like mat-input-N
+
+    function renderStep() {
+      host.innerHTML = '';
+      const step = STEPS[stepIndex];
+      document.getElementById('progress').textContent =
+        'Step ' + (3 + stepIndex) + ' of 6 — ' + step.title;
+      step.fields.forEach((f) => {
+        const id = 'mat-input-' + (matSeq++);
+        const labelId = id + '-label';
+        const wrap = document.createElement('div');
+        wrap.className = 'mat-field';
+        const labelSpan = document.createElement('span');
+        labelSpan.className = 'mat-label';
+        labelSpan.id = labelId;
+        labelSpan.textContent = f.label;
+
+        // select/date/number always show content, so keep their label floated.
+        const alwaysFloat = ['select', 'date', 'number'].includes(f.type);
+        if (alwaysFloat) wrap.classList.add('filled');
+
+        let el;
+        if (f.type === 'select') {
+          el = document.createElement('select');
+          f.opts.forEach((o) => {
+            const opt = document.createElement('option');
+            opt.value = o; opt.textContent = o === '' ? 'Please select' : o;
+            el.appendChild(opt);
+          });
+        } else {
+          el = document.createElement('input');
+          el.type = f.type;
+        }
+        el.id = id;
+        el.setAttribute('aria-labelledby', labelId);   // no name, no <label for>
+        el.setAttribute('data-control', f.c);           // framework control binding
+        el.value = state[f.c] || '';
+        if (state[f.c]) wrap.classList.add('filled');
+
+        // Controlled: only a real `input` event updates the source-of-truth state.
+        el.addEventListener('input', () => {
+          state[f.c] = el.value;
+          wrap.classList.toggle('filled', alwaysFloat || !!el.value);
+        });
+        el.addEventListener('change', () => {
+          state[f.c] = el.value;
+          wrap.classList.toggle('filled', alwaysFloat || !!el.value);
+        });
+
+        wrap.appendChild(el);
+        wrap.appendChild(labelSpan);
+        host.appendChild(wrap);
+      });
+    }
+
+    // Reconcile: re-assert state onto the DOM, like a framework re-render.
+    // A programmatic `el.value = x` WITHOUT an `input` event is reverted here —
+    // so the autofill applier MUST dispatch real events for the value to stick.
+    function reconcile() {
+      host.querySelectorAll('[data-control]').forEach((el) => {
+        if (el === document.activeElement) return;       // don't fight the focused field
+        const want = state[el.getAttribute('data-control')] || '';
+        if (el.value !== want) el.value = want;
+      });
+    }
+    setInterval(reconcile, 400);
+
+    document.getElementById('next').addEventListener('click', () => {
+      if (stepIndex < STEPS.length - 1) {
+        stepIndex++; renderStep();
+      } else {
+        const out = document.getElementById('result');
+        out.style.display = 'block';
+        // Read from STATE, not the DOM — proves the controlled model.
+        out.textContent = 'Submitted (mock — not sent):\n' + JSON.stringify(state, null, 2);
+        console.log('[aa-mock] would submit', state);
+      }
+    });
+    document.getElementById('back').addEventListener('click', () => {
+      if (stepIndex > 0) { stepIndex--; renderStep(); }
+    });
+
+    // Async render, like the real journey — tests the detector's settle window.
+    setTimeout(() => {
+      document.getElementById('loading').remove();
+      document.getElementById('nav').style.display = 'flex';
+      renderStep();
+    }, 350);
+  })();
+  </script>
+</body>
+</html>

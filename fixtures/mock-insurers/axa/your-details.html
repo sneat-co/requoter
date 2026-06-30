@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en-IE">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Car Insurance Quote — Your details | AXA (mock)</title>
+  <style>
+    :root { --axa: #00008f; --ink: #1a1a2e; --line: #d4d4e0; }
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+           margin: 0; color: var(--ink); background: #f5f6fa; }
+    header { background: var(--axa); color: #fff; padding: 14px 24px; font-weight: 700; }
+    .wrap { max-width: 720px; margin: 24px auto; background: #fff; border: 1px solid var(--line);
+            border-radius: 10px; padding: 28px 32px; }
+    h1 { font-size: 1.4rem; margin: 0 0 4px; }
+    .step { color: #666; font-size: .85rem; margin-bottom: 20px; }
+    fieldset { border: none; padding: 0; margin: 0 0 22px; }
+    legend { font-weight: 700; font-size: 1rem; margin-bottom: 12px; color: var(--axa); }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .field { margin-bottom: 14px; }
+    label { display: block; font-size: .85rem; font-weight: 600; margin-bottom: 4px; }
+    input, select { width: 100%; padding: 10px 12px; border: 1px solid var(--line);
+                    border-radius: 6px; font-size: 1rem; background: #fff; }
+    .hint { font-size: .75rem; color: #777; margin-top: 3px; }
+    button { background: var(--axa); color: #fff; border: none; padding: 13px 28px;
+             border-radius: 6px; font-size: 1rem; font-weight: 700; cursor: pointer; }
+    #result { margin-top: 16px; padding: 12px; background: #eef; border-radius: 6px;
+              font-family: ui-monospace, monospace; font-size: .8rem; white-space: pre-wrap; display: none; }
+  </style>
+</head>
+<body>
+  <header>AXA <span style="font-weight:400">| Car Insurance (mock)</span></header>
+  <div class="wrap">
+    <h1>Your details</h1>
+    <p class="step">Step 2 of 5 — About you</p>
+
+    <form id="quote-form" autocomplete="on" novalidate>
+      <fieldset>
+        <legend>About you</legend>
+        <div class="row">
+          <div class="field">
+            <label for="title">Title</label>
+            <select id="title" name="title">
+              <option value="">Please select</option>
+              <option>Mr</option><option>Mrs</option><option>Ms</option>
+              <option>Miss</option><option>Dr</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="maritalStatus">Marital status</label>
+            <select id="maritalStatus" name="maritalStatus">
+              <option value="">Please select</option>
+              <option value="single">Single</option>
+              <option value="married">Married</option>
+              <option value="divorced">Divorced</option>
+              <option value="widowed">Widowed</option>
+              <option value="cohabiting">Cohabiting</option>
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="firstName">First name</label>
+            <input id="firstName" name="firstName" type="text" autocomplete="given-name" />
+          </div>
+          <div class="field">
+            <label for="lastName">Surname</label>
+            <input id="lastName" name="lastName" type="text" autocomplete="family-name" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="dob">Date of birth</label>
+          <input id="dob" name="dateOfBirth" type="date" autocomplete="bday" />
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Contact</legend>
+        <div class="row">
+          <div class="field">
+            <label for="email">Email address</label>
+            <input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.ie" />
+          </div>
+          <div class="field">
+            <label for="mobile">Mobile number</label>
+            <input id="mobile" name="mobile" type="tel" autocomplete="tel" placeholder="08X XXX XXXX" />
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Address</legend>
+        <div class="field">
+          <label for="eircode">Eircode</label>
+          <input id="eircode" name="eircode" type="text" autocomplete="postal-code" placeholder="e.g. D02 AF30" />
+          <div class="hint">We use this to find your address.</div>
+        </div>
+        <div class="field">
+          <label for="addr1">Address line 1</label>
+          <input id="addr1" name="addressLine1" type="text" autocomplete="address-line1" />
+        </div>
+        <div class="field">
+          <label for="addr2">Address line 2</label>
+          <input id="addr2" name="addressLine2" type="text" autocomplete="address-line2" />
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="town">Town / City</label>
+            <input id="town" name="town" type="text" autocomplete="address-level2" />
+          </div>
+          <div class="field">
+            <label for="county">County</label>
+            <select id="county" name="county">
+              <option value="">Please select</option>
+              <option>Carlow</option><option>Cavan</option><option>Clare</option>
+              <option>Cork</option><option>Donegal</option><option>Dublin</option>
+              <option>Galway</option><option>Kerry</option><option>Kildare</option>
+              <option>Kilkenny</option><option>Laois</option><option>Limerick</option>
+              <option>Mayo</option><option>Meath</option><option>Wicklow</option>
+            </select>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Licence &amp; driving</legend>
+        <div class="row">
+          <div class="field">
+            <label for="licenceType">Licence type</label>
+            <select id="licenceType" name="licenceType">
+              <option value="">Please select</option>
+              <option value="full-irish-eu">Full Irish/EU</option>
+              <option value="provisional">Provisional / Learner</option>
+              <option value="full-uk">Full UK</option>
+              <option value="international">International</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="licenceYears">Years licence held</label>
+            <input id="licenceYears" name="licenceYearsHeld" type="number" min="0" max="70" />
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="ncb">No-claims bonus (years)</label>
+            <select id="ncb" name="ncbYears">
+              <option value="">Please select</option>
+              <option value="0">0</option><option value="1">1</option>
+              <option value="2">2</option><option value="3">3</option>
+              <option value="4">4</option><option value="5+">5+</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="occupation">Occupation</label>
+            <input id="occupation" name="occupation" type="text" placeholder="e.g. Software Engineer" />
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Your car</legend>
+        <div class="row">
+          <div class="field">
+            <label for="reg">Vehicle registration</label>
+            <input id="reg" name="vehicleReg" type="text" placeholder="e.g. 191-D-12345" />
+          </div>
+          <div class="field">
+            <label for="mileage">Annual mileage</label>
+            <input id="mileage" name="annualMileage" type="number" min="0" placeholder="km / year" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="coverStart">Cover start date</label>
+          <input id="coverStart" name="coverStartDate" type="date" />
+        </div>
+      </fieldset>
+
+      <button type="submit">Continue</button>
+      <div id="result"></div>
+    </form>
+  </div>
+
+  <script>
+    // Mock: never submit anywhere. Capture and display the would-be payload.
+    const form = document.getElementById('quote-form');
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const data = Object.fromEntries(new FormData(form).entries());
+      const out = document.getElementById('result');
+      out.style.display = 'block';
+      out.textContent = 'Submitted (mock — not sent):\n' + JSON.stringify(data, null, 2);
+      console.log('[axa-mock] would submit', data);
+    });
+  </script>
+</body>
+</html>

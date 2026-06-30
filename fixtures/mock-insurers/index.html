@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mock insurer sites — ReQuoter test fixtures</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 48px auto; color: #222; padding: 0 16px; }
+    h1 { font-size: 1.5rem; }
+    a.card { display: block; border: 1px solid #ddd; border-radius: 10px; padding: 18px 20px;
+             margin: 14px 0; text-decoration: none; color: inherit; }
+    a.card:hover { border-color: #888; }
+    .t { font-weight: 700; font-size: 1.1rem; }
+    .d { color: #666; font-size: .9rem; margin-top: 4px; }
+    .note { background: #fff8e1; border: 1px solid #ffe082; border-radius: 8px; padding: 12px 14px;
+            font-size: .85rem; color: #5d4d00; }
+  </style>
+</head>
+<body>
+  <h1>Mock insurer sites</h1>
+  <p class="note">Representative approximations for testing the ReQuoter autofill
+    extension — not scrapes of the live sites. Synthetic data only; nothing submits anywhere.</p>
+
+  <a class="card" href="./axa/your-details.html">
+    <div class="t">AXA — Your details</div>
+    <div class="d">Conventional form · clean name/id/label/autocomplete · the easy-to-map case</div>
+  </a>
+
+  <a class="card" href="./theaa/my-info.html">
+    <div class="t">The AA — My info</div>
+    <div class="d">Multi-step journey · async render · controlled inputs (mat-input-*, no name) · the hard case</div>
+  </a>
+</body>
+</html>
