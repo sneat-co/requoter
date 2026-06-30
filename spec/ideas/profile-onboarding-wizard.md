@@ -1,0 +1,146 @@
+---
+format: https://specscore.md/idea-specification
+status: Draft
+---
+
+# Idea: Profile onboarding wizard (insurer-form data)
+
+**Status:** Draft
+**Date:** 2026-06-30
+**Owner:** alex
+**Promotes To:** —
+**Supersedes:** —
+**Related Ideas:** —
+
+## Problem Statement
+
+How might we let a ReQuoter user build, in one guided pass, a reusable profile complete enough to auto-fill a car-insurance quote — without it feeling like filling the very forms we're trying to save them from?
+
+## Context
+
+ReQuoter's promise is "enter your details once." That profile is the input the
+autofill extension consumes ([[ai-form-autofill]] and its Features —
+`extension-auth-profile-api`, `mapping-resolver-cache`, …). But today the
+`libs/extensions/requoter/contract` library has **no profile data model** — only
+template leftovers (`list`, `requoter-team`). So this wizard is not just UI: it
+**defines the profile schema** that lives in `contract` and that autofill reads.
+Wizard writes the profile; autofill reads it; both share one definition.
+
+The product is car-first, so the first profile must be complete enough for a car
+quote. The challenge: collecting that much data without recreating the very form
+fatigue we exist to remove.
+
+ReQuoter is also one module in the **Sneat ecosystem**, where **Assetus** is the
+shared per-Space asset registry (`/spaces/{spaceID}/ext/assetus/...`) and a car
+is an Assetus asset. The ecosystem discipline is "read, don't fork" — modules
+read each other's models rather than duplicating them (see the Surpriseless
+brief at `~/projects/sneat-co/backstage/spec/ideas/surpriseless.md`, the
+forward-looking financial layer that reads Assetus assets to forecast
+insurance/service/tax costs). So the wizard's Car step should let the user pick a
+car they already hold in Assetus, and when they add a new one, offer to save it
+to Assetus so the same car powers sneat.app reminders and budgeting — ReQuoter
+referencing the asset, never copying it.
+
+## Recommended Direction
+
+A guided, **autosaving, multi-step wizard** that builds a reusable profile around
+a clean data model:
+
+- **One Vehicle, sourced from Assetus.** The user either **selects a car they
+  already hold** in Assetus or **adds a new one** (reg, make, model, year of
+  build, …). On a new car, the wizard offers to **save it to Assetus** (with
+  consent) so the same car drives sneat.app reminders (service, insurance
+  renewals, tax) and Surpriseless budgeting/forecasting. The profile
+  **references** the Assetus asset rather than copying it; insurance-specific
+  attributes (e.g. annual mileage) attach on the ReQuoter side. v1 is single-car,
+  with a graceful fallback to a ReQuoter-local car if Assetus is unavailable.
+- **Drivers[1..N] as a single block.** Every driver — including the
+  proposer/account holder — is an entry in one list; each carries personal
+  details, licence, occupation, and optional convictions/penalty points. Exactly
+  one driver is flagged **primary**, and the user can **switch** which one. There
+  is no separate "you" vs "additional drivers" structure.
+- **Residence address** (the policyholder's).
+
+Flow order: **Car → Drivers (add 1-N, switch primary) → Address → review**.
+Car-first gives an activation hook; the unified driver block follows. Each step
+**autosaves** to the backend so the user can leave and resume on any device. v1
+is **manual entry** (reg/Eircode are plain fields, but the model leaves room to
+enrich with lookups later). First driver + one car + address are essential;
+additional drivers and convictions are optional "add more" steps.
+
+The schema is defined once in `contract` so the autofill Features read the same
+types. Per Sneat UX standards, a completed wizard redirects to the profile
+**details** page (using the returned id, `replaceUrl`).
+
+## Alternatives Considered
+
+- **Personal-details-first, with separate "additional drivers"** (the original
+  sketch) — lost: it duplicates licence/occupation/conviction structure across
+  "you" and "drivers." Modeling all drivers as one switchable-primary block is
+  simpler and matches how quotes actually work (the proposer is a driver).
+- **One long single-page form** — lost: high abandonment, weak autosave story,
+  punishing on a 6+ section profile.
+- **Save only at the end** — lost: losing progress on a long flow kills
+  completion; autosave per step is the point.
+- **Reg/Eircode/3rd-party lookups in v1** — deferred: adds a paid data
+  dependency and integration risk before the core flow is proven. Manual first,
+  enrich later.
+- **A ReQuoter-local car with no Assetus link** — lost: it duplicates the car
+  across modules, breaks the ecosystem's read-contract discipline (Surpriseless
+  and reminders could no longer see it), and forfeits the flywheel where one car
+  powers insurance, reminders, and budgeting. (Kept only as a fallback when
+  Assetus is unavailable.)
+
+## MVP Scope
+
+A working, autosaving wizard that captures a **car-quote-ready profile**: one
+vehicle, at least one driver (the primary) with personal details + licence +
+occupation, and a residence address — with resume support and the profile
+persisted via a new `contract` schema. Additional drivers and convictions are
+optional add-more steps. Timeboxed to the single job: "build a reusable profile
+good enough to fill a car quote," nothing product-specific beyond car.
+
+## Not Doing (and Why)
+
+- Multiple vehicles — single car in v1; multi-vehicle deferred until the model proves out.
+- Reg/Eircode/third-party lookups — manual entry first; enrichment is a later, separable step.
+- Non-car product fields (home, travel, pet) — car-first; the schema stays extensible.
+- Submitting to insurers / retrieving quotes — that is the autofill extension's job, not the wizard's.
+- Document upload (licence/ID scans) — deferred; out of scope for the data-entry MVP.
+- Re-implementing asset lifecycle (editing/retiring assets, service history) — that is Assetus's job; the wizard reads/links and offers a consented create, nothing more.
+
+## Key Assumptions to Validate
+
+| Tier | Assumption | How to validate |
+|------|------------|-----------------|
+| Must-be-true | The fields we collect map onto what real car-insurer forms ask. | Cross-check the schema against the AXA/AA mocks and real captured forms; gap-analyze. |
+| Must-be-true | Modeling all drivers (incl. the proposer) as one list with a switchable primary cleanly represents real quotes. | Walk 2–3 real quote journeys (sole driver, named driver, multi-driver) against the model. |
+| Should-be-true | Users will finish a multi-step wizard if each step is short and progress autosaves. | Pilot completion-rate with autosave + resume; watch drop-off per step. |
+| Should-be-true | Manual entry (no reg lookup) is acceptable in v1 without killing activation. | Measure time-to-complete the Car step manually; compare to a lookup prototype later. |
+| Must-be-true | Assetus exposes a read contract to list a Space's car assets, and a consented create path to add a new one. | Confirm the Assetus read/create contract (or its absence) before depending on it; design the ReQuoter-local fallback if it's not ready. |
+| Should-be-true | Users will opt in to saving a new car to Assetus once told it powers reminders + budgeting. | Pilot the "add to your Sneat assets?" prompt; measure opt-in rate. |
+| Might-be-true | Collecting convictions/penalty points in onboarding is tolerable, not a deterrent. | Keep it optional; measure skip rate and any drop-off at that step. |
+
+## SpecScore Integration
+
+- **New Features this would create (TBD at specify time):**
+  - `profile-data-model` — the `contract` schema: Vehicle, Driver (with primary flag), Address, Conviction
+  - `onboarding-wizard-flow` — stepped UI, autosave, resume, completion redirect
+  - `driver-block` — add/remove drivers, switch primary, per-driver licence/occupation/convictions
+  - `assetus-car-integration` — select an existing Assetus car or add a new one with consented promotion; profile references the asset
+- **Existing Features affected:** the [[ai-form-autofill]] Features
+  (`extension-auth-profile-api`, `mapping-resolver-cache`, `profile-autofill-review`)
+  consume the profile schema this Idea defines — they depend on this data model.
+  Cross-ecosystem: the Car step **reads/creates Assetus assets**, which in turn
+  feeds the Surpriseless flywheel (assets → insurance/service/tax events).
+- **Dependencies:** Sneat app shell (auth, spaces, UI); `libs/extensions/requoter/contract`;
+  **Assetus** (read a Space's car assets + consented create), with a ReQuoter-local fallback if unavailable.
+
+## Open Questions
+
+- Is the account holder always a driver, or can a non-driving proposer arrange cover? (v1 assumes primary driver = proposer.)
+- Residence address: a single policyholder address, or can additional drivers have their own address in v1?
+- Are cover details (cover start date, no-claims bonus) policy-level or per-driver?
+- Does ReQuoter store a reference to the Assetus asset id, or a snapshot copy synced on change?
+- Which car attributes are insurance-specific (live on ReQuoter) vs asset-core (live on Assetus)?
+- Does Assetus already expose a usable read/create contract, or do we ship the ReQuoter-local car first and link to Assetus as a fast-follow?
