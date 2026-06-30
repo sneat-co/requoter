@@ -1,5 +1,10 @@
 import { IDriver } from '@sneat/extension-requoter-contract';
-import { addDriver, removeDriver, switchPrimary } from './drivers-list';
+import {
+  addDriver,
+  CannotRemoveOnlyDriverError,
+  removeDriver,
+  switchPrimary,
+} from './drivers-list';
 
 const mk = (id: string, isPrimary = false): IDriver => ({
   id,
@@ -30,5 +35,15 @@ describe('switchPrimary', () => {
     const after = switchPrimary(drivers, 'd2');
     expect(after.filter((d) => d.isPrimary).map((d) => d.id)).toEqual(['d2']);
     expect(after).toHaveLength(3);
+  });
+});
+
+describe('removeDriver one-driver floor', () => {
+  it('blocks removing the only remaining driver (verifies driver-block#ac:cannot-remove-only-driver)', () => {
+    expect(() => removeDriver([mk('d1', true)], 'd1')).toThrow(CannotRemoveOnlyDriverError);
+  });
+
+  it('still removes when more than one driver remains', () => {
+    expect(removeDriver([mk('d1', true), mk('d2')], 'd2').map((d) => d.id)).toEqual(['d1']);
   });
 });
