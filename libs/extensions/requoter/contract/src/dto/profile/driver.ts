@@ -47,6 +47,9 @@ export interface IConviction {
 }
 
 export interface IDriver {
+  /** Local identifier of this driver within the profile's drivers list; the
+   * proposer's `driverId` references it when the proposer drives. */
+  id?: string;
   /** Reference to the contactus person this driver is; set when linked or reused. */
   contactId?: string;
   title?: string;
