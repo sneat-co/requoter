@@ -1,12 +1,12 @@
 ---
 format: https://specscore.md/feature-specification
-status: In Review
+status: Approved
 ---
 
 # Feature: Onboarding wizard flow
 
 > [SpecScore.**Studio**](https://specscore.studio): | [Explore](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/onboarding-wizard-flow?op=explore) | [Edit](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/onboarding-wizard-flow?op=edit) | [Ask question](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/onboarding-wizard-flow?op=ask) | [Request change](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/onboarding-wizard-flow?op=request-change) |
-**Status:** In Review
+**Status:** Approved
 **Source Ideas:** profile-onboarding-wizard
 
 ## Summary
@@ -23,6 +23,15 @@ user to a real destination, not a dead end. It orchestrates the Car
 [[profile-data-model]] schema.
 
 ## Behavior
+
+This feature builds a NEW stepped wizard because no reusable multi-step wizard
+exists in the Sneat ecosystem: the `@sneat/wizard` lib is only a
+`RadioGroupToSelectComponent` (a form control), and the closest step-engine
+precedent, contactus `PersonWizardComponent`, is progressive-disclosure,
+domain-coupled, and has no per-step autosave/resume (which this feature
+requires). It will borrow PersonWizard's step-engine mechanics (formOrder +
+filter/skip + openNext + per-step value detection) and reuse
+`RadioGroupToSelectComponent` as a step input.
 
 ### Stepped flow
 
@@ -59,35 +68,35 @@ standards) — never leaving the user on the final wizard step.
 
 ## Acceptance Criteria
 
-### AC: steps run car-first and are reversible
+### AC: steps-run-car-first-and-are-reversible (verifies REQ:step-order)
 
 Scenario: navigate the flow
 Given a new user starts the wizard
 When they proceed through it
 Then the first step is Car, the order is Car → Drivers → Address → Review, and moving back to a prior step preserves its entered data.
 
-### AC: each step autosaves
+### AC: each-step-autosaves (verifies REQ:autosave)
 
 Scenario: progress persists per step
 Given the user completes the Car step and then closes the app
 When they reopen the wizard
 Then the Car data they entered is still present without having finished the wizard.
 
-### AC: resume lands on the furthest incomplete step
+### AC: resume-lands-on-the-furthest-incomplete-step (verifies REQ:resume)
 
 Scenario: resume after leaving
 Given a user who completed Car and Drivers but not Address
 When they return to the wizard
 Then it opens at the Address step with Car and Drivers data restored.
 
-### AC: autosave failure does not lose input
+### AC: autosave-failure-does-not-lose-input (verifies REQ:autosave)
 
 Scenario: offline during a step
 Given the backend is unreachable when a step autosaves
 When the save fails
 Then the user sees a non-blocking retry and the entered values remain in the form.
 
-### AC: completion redirects to profile details
+### AC: completion-redirects-to-profile-details (verifies REQ:completion-redirect)
 
 Scenario: finish the wizard
 Given the user completes the Review step
@@ -97,9 +106,6 @@ Then they are redirected to the new profile's details page using the returned id
 ## Open Questions
 
 None at this time.
-
----
-*This document follows the https://specscore.md/feature-specification*
 
 ---
 *This document follows the https://specscore.md/feature-specification*

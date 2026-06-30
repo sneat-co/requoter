@@ -1,12 +1,12 @@
 ---
 format: https://specscore.md/feature-specification
-status: In Review
+status: Approved
 ---
 
 # Feature: Profile autofill & review-and-submit
 
 > [SpecScore.**Studio**](https://specscore.studio): | [Explore](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/profile-autofill-review?op=explore) | [Edit](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/profile-autofill-review?op=edit) | [Ask question](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/profile-autofill-review?op=ask) | [Request change](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/profile-autofill-review?op=request-change) |
-**Status:** In Review
+**Status:** Approved
 **Source Ideas:** ai-form-autofill
 
 ## Summary
@@ -45,7 +45,7 @@ value did not "stick" is marked needs-attention rather than reported as filled.
 
 #### REQ: review-and-submit
 
-The popup/side panel lists every field grouped by state — filled (high
+The side panel lists every field grouped by state — filled (high
 confidence), low-confidence ("please check"), needs-attention (did not stick),
 and unmapped — and lets the user edit any value before submitting. Every mapped
 field we hold a value for is autofilled; **no field is withheld by default**,
@@ -55,35 +55,42 @@ submit button. A fill report summarizes "N filled, M to check, K learned".
 
 ## Acceptance Criteria
 
-### AC: framework-controlled input registers the value
+### AC: values-built-locally (verifies REQ:fetch-values-locally)
+
+Scenario: fill set assembled without leaking profile values
+Given a signed-in user with profile values
+When the background worker builds the fill set from the served mapping
+Then it produces {selector → value} pairs locally and no profile value is sent to the resolver or the mapping cache.
+
+### AC: framework-controlled-input-registers-value (verifies REQ:apply-mapping)
 
 Scenario: fill a React-controlled field
 Given a form with a React-controlled input mapped to a profile value
 When the applier fills that field
 Then the framework's state reflects the new value and the field shows it after the dispatched events.
 
-### AC: failed fill is flagged, not falsely reported
+### AC: failed-fill-flagged-not-falsely-reported (verifies REQ:apply-mapping)
 
 Scenario: value did not stick
 Given an input whose value does not persist after the applier writes it
 When the applier verifies the DOM value
 Then the field is marked needs-attention and is not counted as filled in the report.
 
-### AC: user reviews before any submission
+### AC: user-reviews-before-submission (verifies REQ:review-and-submit)
 
 Scenario: human-in-the-loop submit
 Given the applier has filled a form
 When the fill completes
 Then the side panel shows each field grouped by state and the extension does not submit the form until the user clicks the site's own submit control.
 
-### AC: low-confidence fields are flagged for review
+### AC: low-confidence-fields-flagged-for-review (verifies REQ:review-and-submit)
 
 Scenario: surface uncertain fills
 Given the served mapping marks one field as low-confidence
 When the review panel renders
 Then that field is shown in the "please check" group rather than as a confirmed fill.
 
-### AC: held values are not withheld by default
+### AC: held-values-not-withheld-by-default (verifies REQ:review-and-submit)
 
 Scenario: skip-nothing policy
 Given the user's profile holds a value for a mapped field, including a sensitive one

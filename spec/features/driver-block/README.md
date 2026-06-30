@@ -1,12 +1,12 @@
 ---
 format: https://specscore.md/feature-specification
-status: In Review
+status: Approved
 ---
 
 # Feature: Driver block
 
 > [SpecScore.**Studio**](https://specscore.studio): | [Explore](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/driver-block?op=explore) | [Edit](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/driver-block?op=edit) | [Ask question](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/driver-block?op=ask) | [Request change](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/driver-block?op=request-change) |
-**Status:** In Review
+**Status:** Approved
 **Source Ideas:** profile-onboarding-wizard
 
 ## Summary
@@ -51,40 +51,44 @@ different driver is primary. The drivers list still requires at least one driver
 
 ## Acceptance Criteria
 
-### AC: add and remove drivers
+### AC: add-and-remove-drivers (verifies REQ:driver-list)
 
 Scenario: manage the list
 Given a profile with one driver
 When the user adds a second driver and then removes the first
 Then the list reflects the changes and still contains at least one driver.
 
-### AC: switching primary moves the flag
+### AC: switch-primary-moves-flag (verifies REQ:switch-primary)
 
 Scenario: switch primary
 Given a profile whose primary is driver A
 When the user makes driver B primary
 Then driver B is primary, driver A is no longer primary, and exactly one driver is primary.
 
-### AC: cannot remove the only driver
+### AC: cannot-remove-only-driver (verifies REQ:driver-list)
 
 Scenario: list floor
 Given a profile with exactly one driver
 When the user tries to remove that driver
 Then the removal is blocked (the drivers list must retain at least one driver).
 
-### AC: non-driving proposer is supported
+### AC: non-driving-proposer-supported (verifies REQ:non-driving-proposer)
 
 Scenario: proposer does not drive
 Given the user marks the proposer as not a driver
 When the drivers step is validated
 Then the proposer is absent from the drivers list, a different driver is flagged primary, and the proposer's contact details remain on the profile.
 
+### AC: removing-primary-reassigns-primary (verifies REQ:driver-list)
+
+Scenario: removing the current primary
+Given a profile with two drivers where driver A is primary
+When driver A (the primary) is removed
+Then the remaining driver becomes primary and the profile still has exactly one primary.
+
 ## Open Questions
 
 None at this time.
-
----
-*This document follows the https://specscore.md/feature-specification*
 
 ---
 *This document follows the https://specscore.md/feature-specification*

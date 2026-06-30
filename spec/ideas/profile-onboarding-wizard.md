@@ -1,11 +1,11 @@
 ---
 format: https://specscore.md/idea-specification
-status: Specifying
+status: Specified
 ---
 
 # Idea: Profile onboarding wizard (insurer-form data)
 
-**Status:** Specifying
+**Status:** Specified
 **Date:** 2026-06-30
 **Owner:** alex
 **Promotes To:** assetus-car-integration, driver-block, onboarding-wizard-flow, profile-data-model
