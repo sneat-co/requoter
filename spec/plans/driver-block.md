@@ -41,7 +41,7 @@ complete only when its Vitest spec passes green.
 
 **Verifies:** driver-block#ac:add-and-remove-drivers
 **Depends-On:** —
-**Status:** planning
+**Status:** complete
 
 Create `libs/extensions/requoter/internal/src/lib/drivers/drivers-list.ts` with pure
 `addDriver(drivers, driver)` and `removeDriver(drivers, driverId)` functions over the
@@ -54,7 +54,7 @@ commit once `pnpm exec nx test ext-requoter-internal` passes.
 
 **Verifies:** driver-block#ac:switch-primary-moves-flag
 **Depends-On:** 1
-**Status:** planning
+**Status:** complete
 
 Add `switchPrimary(drivers, driverId)` to
 `libs/extensions/requoter/internal/src/lib/drivers/drivers-list.ts`, setting the target
@@ -66,7 +66,7 @@ switch, implement minimally, then commit on green.
 
 **Verifies:** driver-block#ac:cannot-remove-only-driver
 **Depends-On:** 1
-**Status:** planning
+**Status:** complete
 
 Harden `removeDriver` in
 `libs/extensions/requoter/internal/src/lib/drivers/drivers-list.ts` so removing the last
@@ -78,7 +78,7 @@ guard, and commit once `pnpm exec nx test ext-requoter-internal` is green.
 
 **Verifies:** driver-block#ac:removing-primary-reassigns-primary
 **Depends-On:** 1, 2
-**Status:** planning
+**Status:** complete
 
 Add `removeDriverWithReassignment(drivers, driverId)` to
 `libs/extensions/requoter/internal/src/lib/drivers/drivers-list.ts` that, when the removed
@@ -90,7 +90,7 @@ add the minimal implementation, and commit on green.
 
 **Verifies:** driver-block#ac:non-driving-proposer-supported
 **Depends-On:** 1, 2
-**Status:** planning
+**Status:** complete
 
 Add `validateDriversStep(profile)` to
 `libs/extensions/requoter/internal/src/lib/drivers/drivers-list.ts` (consuming the contract
