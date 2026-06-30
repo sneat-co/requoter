@@ -1,11 +1,11 @@
 ---
 format: https://specscore.md/idea-specification
-status: Draft
+status: Approved
 ---
 
 # Idea: Profile onboarding wizard (insurer-form data)
 
-**Status:** Draft
+**Status:** Approved
 **Date:** 2026-06-30
 **Owner:** alex
 **Promotes To:** —
