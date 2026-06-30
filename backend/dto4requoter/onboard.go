@@ -1,7 +1,12 @@
 package dto4requoter
 
 import (
+	"fmt"
+	"strings"
+	"time"
+
 	"github.com/sneat-co/sneat-core-modules/spaceus/dto4spaceus"
+	"github.com/strongo/validation"
 )
 
 // OnboardCar is the car section of the onboarding request.
@@ -38,10 +43,27 @@ type OnboardRequest struct {
 	Insurance OnboardInsurance `json:"insurance"`
 }
 
-// Validate returns error if not valid.
+// Validate returns error if not valid. It pre-validates the downstream-required
+// fields up front, so onboarding fails before any record is written rather than
+// mid-sequence (which would strand partial cross-module writes).
 func (v OnboardRequest) Validate() error {
 	if err := v.SpaceRequest.Validate(); err != nil {
 		return err
+	}
+	if strings.TrimSpace(v.Car.Name) == "" {
+		return validation.NewErrRequestIsMissingRequiredField("car.name")
+	}
+	for i, d := range v.Drivers {
+		if strings.TrimSpace(d.FirstName) == "" && strings.TrimSpace(d.LastName) == "" {
+			return validation.NewErrBadRequestFieldValue(
+				fmt.Sprintf("drivers[%d]", i), "a driver must have a first or last name")
+		}
+	}
+	if v.Insurance.RenewalDate != "" {
+		if _, err := time.Parse("2006-01-02", v.Insurance.RenewalDate); err != nil {
+			return validation.NewErrBadRequestFieldValue(
+				"insurance.renewalDate", "must be in YYYY-MM-DD format")
+		}
 	}
 	return nil
 }

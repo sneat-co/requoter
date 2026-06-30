@@ -64,9 +64,10 @@ func Onboard(ctx facade.ContextWithUser, request dto4requoter.OnboardRequest) (r
 			CreatePersonRequest: dto4contactus.CreatePersonRequest{
 				ContactBase: briefs4contactus.ContactBase{
 					ContactBrief: briefs4contactus.ContactBrief{
-						Type:   briefs4contactus.ContactTypePerson,
-						Gender: dbmodels.GenderUnknown,
-						Names:  &person.NameFields{FirstName: d.FirstName, LastName: d.LastName},
+						Type:     briefs4contactus.ContactTypePerson,
+						Gender:   dbmodels.GenderUnknown,
+						AgeGroup: "adult",
+						Names:    &person.NameFields{FirstName: d.FirstName, LastName: d.LastName},
 					},
 					Status: briefs4contactus.ContactStatusActive,
 				},
