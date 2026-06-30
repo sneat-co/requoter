@@ -1,12 +1,30 @@
-# sneat-ext-template
+# ReQuoter
 
-A template for starting a new **Sneat frontend extension** — an Nx workspace
-with an Angular + Ionic app that mounts a Sneat extension (the
-`contract` / `internal` / `shared` library triad) on the standard Sneat app
-shell (auth, spaces, UI).
+ReQuoter — one reusable, privacy-first profile to request fresh insurance quotes
+from many providers with almost no re-typing. A **Sneat frontend extension** (Nx
+workspace, Angular + Ionic) on the standard Sneat app shell (auth, spaces, UI),
+hosted at [requoter.app](https://requoter.app). ReQuoter is the **car-insurance
+vertical of [FillLess](https://github.com/sneat-co/fillless)**.
 
 It is the frontend counterpart to [`sneat-mod-template`](https://github.com/sneat-co/sneat-mod-template)
 (which scaffolds the Go module/backend).
+
+## Dependencies
+
+ReQuoter is built on top of **FillLess**, and through it on the Sneat platform,
+user-owned storage, and the DALgo data layer:
+
+- **[FillLess](https://github.com/sneat-co/fillless)** — the reusable
+  personal-profile layer; ReQuoter requests a *consented view* of the user's
+  profile (drivers, vehicle, address) instead of re-collecting it.
+  - **Sneat.co platform** — auth/identity, spaces (`spaceus`), and the canonical
+    modules (`contactus`, `Assetus`) the profile composes over.
+  - **OpenVaultDB** (with **InGitDB** underneath) — the optional user-owned
+    storage host: a space's data can live in the user's own vault (a Git repo via
+    InGitDB) instead of Sneat cloud.
+  - **DALgo** — the data-abstraction layer every module persists through; the
+    seam that lets one data model target Sneat cloud or OpenVaultDB without a
+    reshape.
 
 ## Stack
 
