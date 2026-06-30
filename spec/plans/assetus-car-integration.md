@@ -1,0 +1,86 @@
+---
+format: https://specscore.md/plan-specification
+status: Approved
+---
+# Plan: assetus car integration
+
+**Status:** Approved
+**Source Feature:** assetus-car-integration
+**Date:** 2026-06-30
+**Owner:** alex
+**Supersedes:** —
+
+## Summary
+
+Integrate the wizard's Car step with Assetus so a car is referenced, never forked.
+Service logic lands in `@sneat/extension-requoter-internal` (an Assetus vehicle
+port plus reminder/budgeting eligibility), the `IVehicleRef` shape is consumed
+from `@sneat/extension-requoter-contract` under `src/dto/profile/`, and the
+owned/prospective selection UI lives in `@sneat/extension-requoter-shared`. The
+profile stores only `assetId` + `ownership` + a small display cache
+(reg/make/model/year) and re-reads the live asset from Assetus on use. Prospective
+cars are created flagged non-owned, fire no reminders and feed no Surpriseless
+commitment until converted to owned. ReQuoter never writes the asset record
+directly; all creation and selection go through Assetus APIs.
+
+## Approach
+
+Build inside-out so the UI rests on tested service logic. Task 1 establishes the
+`IVehicleRef` mapping helper (the reference-plus-cache contract) that every other
+task depends on. Tasks 2 and 3 add the two Assetus write/select paths (create
+owned/prospective, select existing without duplicating) on top of that mapper.
+Task 4 adds the cross-module eligibility rule (prospective suppressed, conversion
+to owned makes it reminder-eligible) which is independent of the UI. Task 5 wires
+the shared Car-step UI onto the tested internal services last. Every task is
+test-is-DoD: write a failing colocated Vitest spec first, add the minimal
+implementation to make it pass, then commit. Run a lib's suite with
+`pnpm exec nx test ext-requoter-<contract|internal|shared>`.
+
+## Tasks
+
+### Task 1: Build IVehicleRef mapper from an Assetus asset
+
+**Verifies:** assetus-car-integration#ac:profile-keeps-reference-not-copy
+**Depends-On:** —
+**Status:** planning
+
+Add `buildVehicleRef(asset)` in `libs/extensions/requoter/internal/src/lib/services/assetus-vehicle.mapper.ts` that maps a live Assetus asset to the contract `IVehicleRef` (`assetId`, `ownership`, and a `displayCache` of reg/make/model/year only — never a forked copy). Write `assetus-vehicle.mapper.spec.ts` asserting the produced ref carries id + ownership + cache and omits non-cached fields; minimal impl to green; commit.
+
+### Task 2: Create owned/prospective car via Assetus
+
+**Verifies:** assetus-car-integration#ac:prospective-created-non-owned
+**Depends-On:** 1
+**Status:** planning
+
+Add an `AssetusVehicleService` in `libs/extensions/requoter/internal/src/lib/services/assetus-vehicle.service.ts` whose `createVehicle({ ownership })` calls Assetus's create API and flags prospective cars non-owned, returning a ref via the Task 1 mapper. The colocated `assetus-vehicle.service.spec.ts` asserts a prospective create is flagged non-owned (never returned as owned) and that ReQuoter never writes the asset record directly; register the service in `provide-requoter-internal.ts`.
+
+### Task 3: Select an existing Assetus asset without duplicating
+
+**Verifies:** assetus-car-integration#ac:owned-car-selected-from-existing
+**Depends-On:** 1
+**Status:** planning
+
+Extend `AssetusVehicleService` (same `assetus-vehicle.service.ts`) with `selectVehicle(assetId)` that references an existing Space asset through Assetus and produces an `IVehicleRef` via the Task 1 mapper. Add specs in `assetus-vehicle.service.spec.ts` proving selecting an existing car yields a ref to that asset's id with no duplicate asset created.
+
+### Task 4: Suppress reminders/budgeting for prospective, enable on conversion
+
+**Verifies:** assetus-car-integration#ac:prospective-no-reminders-until-converted
+**Depends-On:** 1
+**Status:** planning
+
+Add eligibility logic in `libs/extensions/requoter/internal/src/lib/services/vehicle-eligibility.service.ts` exposing `isReminderEligible(ref)` (false while prospective, excluded from Surpriseless commitments) and `convertToOwned(ref)` (Assetus "purchased" lifecycle, flips ownership). The colocated `vehicle-eligibility.service.spec.ts` asserts no reminders fire for a prospective ref and that the same car becomes reminder-eligible after conversion to owned.
+
+### Task 5: Car step owned/prospective selection UI
+
+**Verifies:** assetus-car-integration#ac:prospective-created-non-owned, assetus-car-integration#ac:owned-car-selected-from-existing
+**Depends-On:** 2, 3
+**Status:** planning
+
+Add the Ionic Car-step component under `libs/extensions/requoter/shared/src/lib/pages/car-step/car-step.component.ts` (+ `.html`) offering the owned-vs-prospective choice and select-or-create, delegating to `AssetusVehicleService`. The colocated `car-step.component.spec.ts` asserts choosing "considering" routes to a non-owned create and picking an existing asset routes to `selectVehicle` with no duplicate; minimal impl to green; commit.
+
+## Open Questions
+
+None at this time.
+
+---
+*This document follows the https://specscore.md/plan-specification*
