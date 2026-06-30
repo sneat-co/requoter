@@ -7,7 +7,7 @@ status: Approved
 
 > [SpecScore.**Studio**](https://specscore.studio): | [Explore](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/mvp?op=explore) | [Edit](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/mvp?op=edit) | [Ask question](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/mvp?op=ask) | [Request change](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/mvp?op=request-change) |
 **Status:** Approved
-**Source Ideas:** —
+**Source Ideas:** — <!-- source idea is cross-repo: sneat-co/backstage `filless-openvaultdb`; the linter can't bidirectionally link across repos, so this stays `—` and the Idea is cited in prose. -->
 
 ## Summary
 
@@ -25,7 +25,7 @@ The end-to-end flow is: choose a storage engine for the space (once) → every m
 
 This MVP ships in **two phases**. Both are end-to-end and independently shippable; the storage seam is built in Phase 1 so Phase 2 is **additive, not a rewrite**.
 
-- **Phase 1 — Sneat cloud (Firestore), DRY end-to-end.** Every module persists through the one sneat.app store / DALGO seam against the existing Sneat **Firestore** engine — the same store all modules use today. Onboarding creates the space's records (the `Assetus` car, `contactus` people, the `Calendarius` insurance event, and the FillLess/ReQuoter profile), ReQuoter reads them back, and the consented FillLess view delivers the DRY "enter once, reuse" payoff. There is **no storage choice yet** — the space is always cloud-backed. Realizes REQs `cloud-default`, `store-engine-abstraction`, `onboarding-records-to-selected-store`, `dry-profile-reuse`.
+- **Phase 1 — Sneat cloud (Firestore), DRY end-to-end.** Every module persists through the one sneat.app store / DALGO seam against the existing Sneat **Firestore** engine — the same store all modules use today. Onboarding creates the space's records (the `Assetus` car, `contactus` people, the `Calendarius` insurance event, and the FillLess/ReQuoter profile), ReQuoter reads them back, and the consented FillLess view delivers the DRY "enter once, reuse" payoff. There is **no storage choice yet** — the space is always cloud-backed. Realizes REQs `cloud-default`, `store-engine-abstraction`, `onboarding-records-to-selected-store`, `dry-profile-reuse`, `reuse-existing-space-records`, `ux-standards-compliance`.
 - **Phase 2 — Enable OpenVaultDB (user-owned storage).** Adds the user-facing storage choice and a **minimal InGitDB-backed OpenVaultDB engine** behind the same store seam, so a space can live in the user's own vault. Sneat connects as one OpenVaultDB application with one Connect grant per space, and read behavior is identical to cloud. Realizes REQs `choose-storage-engine`, `single-grant-per-space`, `read-parity-across-engines`, and extends `onboarding-records-to-selected-store` to the OpenVaultDB store.
 
 Each REQ below is tagged **[P1]** or **[P2]**. Phase 1 proves the FillLess DRY integration *on the storage seam* without OpenVaultDB; Phase 2 lights up user-owned storage *on that same seam*. This restores the cloud-first / OpenVaultDB-fast-follow sequencing from the backstage idea `filless-openvaultdb` (superseding the earlier "OpenVaultDB delivered inside a single MVP" scope note) — the seam built and exercised in Phase 1 is what keeps Phase 2 honest and small.
@@ -146,7 +146,7 @@ And every module operates within that one grant, with no additional per-module g
 Scenario: Onboarding writes only to the chosen store
 Given a user selected storage engine E and completes onboarding
 When the flow finishes
-Then a car `Assetus` asset, the driver/family `contactus` people, a `Calendarius` event for the current insurance contract, and the FillLess/ReQuoter profile all exist in store E
+Then a car `Assetus` asset, the driver/family `contactus` people, a `Calendarius` happening for the current insurance contract, and the FillLess/ReQuoter profile all exist in store E
 And none of those records exist in any other store
 
 ### AC: read-parity-across-engines
