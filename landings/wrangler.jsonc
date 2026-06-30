@@ -6,8 +6,14 @@
   "assets": {
     "directory": "./dist"
   },
+  // requoter.app + www are attached to this worker as Cloudflare **Custom
+  // Domains** (Cloudflare manages the proxied DNS record + TLS cert). Declaring
+  // them here keeps repo config matching reality. NOTE: attaching/creating a
+  // custom domain requires the deploy token to have Zone:DNS:Edit — a plain
+  // OAuth/`workers`-only token cannot create them (do it once in the dashboard,
+  // then CI with a scoped CLOUDFLARE_API_TOKEN keeps them in sync).
   "routes": [
-    { "pattern": "requoter.app/*", "zone_name": "requoter.app" },
-    { "pattern": "www.requoter.app/*", "zone_name": "requoter.app" }
+    { "pattern": "requoter.app", "custom_domain": true },
+    { "pattern": "www.requoter.app", "custom_domain": true }
   ]
 }
