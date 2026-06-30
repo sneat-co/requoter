@@ -53,6 +53,33 @@ pnpm exec nx build requoter-app          # production build -> dist/apps/requote
 pnpm exec nx run-many -t lint test build
 ```
 
+## Mock insurer sites (test fixtures)
+
+Offline, self-contained stand-ins for insurer car-insurance forms, used to
+develop and test the autofill extension without touching a real insurer site
+(the real ones are bot-walled / SPA-only, so these are representative
+approximations, not scrapes). See
+[`fixtures/mock-insurers/README.md`](fixtures/mock-insurers/README.md) for the
+fidelity caveat and rationale.
+
+- [`fixtures/mock-insurers/index.html`](fixtures/mock-insurers/index.html) — launcher
+- [`fixtures/mock-insurers/axa/your-details.html`](fixtures/mock-insurers/axa/your-details.html)
+  — conventional form (clean `name`/`id`/`label`/`autocomplete`); the easy-to-map case
+- [`fixtures/mock-insurers/theaa/my-info.html`](fixtures/mock-insurers/theaa/my-info.html)
+  — multi-step journey, async render, **controlled** inputs (`mat-input-*`, no `name`);
+  the hard case (a naive `input.value=` is reverted unless real events are dispatched)
+
+They have no external dependencies, so you can open them straight from the
+filesystem (`file://…/index.html`) — no server needed. To preview over HTTP
+instead (the same origin model the extension uses):
+
+```sh
+python3 -m http.server 4599 --directory fixtures/mock-insurers
+# → http://localhost:4599/
+```
+
+Synthetic data only; the forms intercept submit and never send anything.
+
 ## Notes
 
 - The app's `appId` is cast `as SneatApp` because the placeholder id isn't in
