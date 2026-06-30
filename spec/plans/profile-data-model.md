@@ -1,10 +1,10 @@
 ---
 format: https://specscore.md/plan-specification
-status: Approved
+status: Implemented
 ---
 # Plan: Profile data model (contract schema)
 
-**Status:** Approved
+**Status:** Implemented
 **Source Feature:** profile-data-model
 **Date:** 2026-06-30
 **Owner:** alex
@@ -57,7 +57,7 @@ non-optional.
 
 **Verifies:** profile-data-model#ac:driver-address-resolves-to-override-then-profile
 **Depends-On:** —
-**Status:** planning
+**Status:** complete
 
 Add `src/dto/profile/address.ts` defining `IAddress { eircode?, line1, line2?,
 town, county }` and a pure `resolveDriverAddress(profileAddress: IAddress,
@@ -70,7 +70,7 @@ the override; one without resolves to the profile address. Export from
 
 **Verifies:** profile-data-model#ac:ncb-and-convictions-live-on-the-driver, profile-data-model#ac:driver-references-a-contactus-person-when-linked
 **Depends-On:** 1
-**Status:** planning
+**Status:** complete
 
 Add `src/dto/profile/driver.ts`: `ILicence`, `IOccupation`, `IConviction`, and
 `IDriver` carrying an optional `contactId` (reference to the `contactus` person,
@@ -85,7 +85,7 @@ unlinked driver has `contactId` unset. Export via the barrel.
 
 **Verifies:** profile-data-model#ac:driving-proposer-links-without-duplicating, profile-data-model#ac:non-driving-proposer-keeps-contact-no-driver-link
 **Depends-On:** 2
-**Status:** planning
+**Status:** complete
 
 Add `src/dto/profile/proposer.ts`: `IProposer { email, phone, firstName?,
 lastName?, driverId? }` and a pure `resolveProposerName(proposer: IProposer,
@@ -100,7 +100,7 @@ barrel.
 
 **Verifies:** profile-data-model#ac:vehicle-is-referenced-not-forked
 **Depends-On:** —
-**Status:** planning
+**Status:** complete
 
 Add `src/dto/profile/vehicle.ts`: `IVehicleRef { assetId, ownership: 'owned' |
 'prospective', displayCache: { reg, make, model, year }, annualMileage?,
@@ -113,7 +113,7 @@ the barrel.
 
 **Verifies:** profile-data-model#ac:exactly-one-primary-driver, profile-data-model#ac:a-space-can-hold-multiple-profiles
 **Depends-On:** 3, 4
-**Status:** planning
+**Status:** complete
 
 Add `src/dto/profile/profile.ts`: `IProfileDbo` (extending the space-scoped /
 created-metadata bases used elsewhere in the lib, e.g. `IWithSpaceIDs`,

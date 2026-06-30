@@ -10,7 +10,7 @@ Canonical index of all plans in this repository. Each plan is a single Markdown 
 
 | Plan | Status | Source | Date | Owner |
 |---|---|---|---|---|
-| [profile-data-model](profile-data-model.md) | Approved | profile-data-model | 2026-06-30 | alex |
+| [profile-data-model](profile-data-model.md) | Implemented | profile-data-model | 2026-06-30 | alex |
 | [driver-block](driver-block.md) | Approved | driver-block | 2026-06-30 | alex |
 | [assetus-car-integration](assetus-car-integration.md) | Approved | assetus-car-integration | 2026-06-30 | alex |
 | [onboarding-wizard-flow](onboarding-wizard-flow.md) | Approved | onboarding-wizard-flow | 2026-06-30 | alex |
