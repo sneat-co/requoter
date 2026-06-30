@@ -2,7 +2,7 @@
 format: https://specscore.md/plan-specification
 status: Approved
 ---
-# Plan: onboarding wizard flow
+# Plan: Onboarding (single-form MVP)
 
 **Status:** Approved
 **Source Feature:** onboarding-wizard-flow
