@@ -11,7 +11,7 @@ status: Approved
 
 ## Summary
 
-End-to-end MVP that integrates three Sneat base blocks through ReQuoter onboarding: FillLess (DRY — one reusable profile), OpenVaultDB (users own their data, no lock-in), and per-space multi-storage-engine support via the one sneat.app store (DALGO). At onboarding the user chooses where the space's data lives — Sneat cloud (default) or their own OpenVaultDB — and every record the flow creates (car as an Assetus asset, drivers/family as contactus people, the current insurance contract as a Calendarius event, and the FillLess/ReQuoter profile) is written to and read from the chosen store identically. Sneat connects as one OpenVaultDB application with one grant per space. Realizes the approved sneat-co/backstage idea filless-openvaultdb.
+End-to-end MVP that integrates three Sneat base blocks through ReQuoter onboarding: FillLess (DRY — one reusable profile), OpenVaultDB (users own their data, no lock-in), and per-space multi-storage-engine support via the one sneat.app store (DALGO). At onboarding the user chooses where the space's data lives — Sneat cloud (default) or their own OpenVaultDB — and every record the flow creates (car as an Assetus asset, drivers/family as contactus people, the current insurance contract as a Calendarius event, and the FillLess/ReQuoter profile) is written to and read from the chosen store identically. Sneat connects as one OpenVaultDB application with one grant per space. Realizes the approved sneat-co/backstage idea filless-openvaultdb. Delivered in **two phases**: **Phase 1** ships the FillLess DRY flow end-to-end on the existing Sneat **Firestore** cloud store (no storage choice yet); **Phase 2** enables the user-owned **OpenVaultDB** option behind the same store seam. See **Delivery phases** in `## Behavior`.
 
 ## Problem
 
@@ -21,43 +21,50 @@ ReQuoter's three foundational bets only pay off **together**: FillLess's DRY pri
 
 The end-to-end flow is: choose a storage engine for the space (once) → every module persists through the one sneat.app store backed by that engine → onboarding creates the space's records in it → ReQuoter reads them back identically and reuses the FillLess profile without re-asking.
 
-**Scope note (OpenVaultDB):** the OpenVaultDB engine behind the user-owned option is a **minimal InGitDB-backed host built as part of this MVP** — OpenVaultDB's own MVP is delivered *inside* the ReQuoter MVP, not stubbed and not deferred. "Done" therefore requires the OpenVaultDB engine to satisfy the same ACs (engine-agnostic persistence, single grant, records-in-selected-store, read parity) as the cloud engine. This deliberately tightens the sequencing the backstage idea `filless-openvaultdb` left open (cloud-first, OpenVaultDB fast-follow).
+### Delivery phases
+
+This MVP ships in **two phases**. Both are end-to-end and independently shippable; the storage seam is built in Phase 1 so Phase 2 is **additive, not a rewrite**.
+
+- **Phase 1 — Sneat cloud (Firestore), DRY end-to-end.** Every module persists through the one sneat.app store / DALGO seam against the existing Sneat **Firestore** engine — the same store all modules use today. Onboarding creates the space's records (the `Assetus` car, `contactus` people, the `Calendarius` insurance event, and the FillLess/ReQuoter profile), ReQuoter reads them back, and the consented FillLess view delivers the DRY "enter once, reuse" payoff. There is **no storage choice yet** — the space is always cloud-backed. Realizes REQs `cloud-default`, `store-engine-abstraction`, `onboarding-records-to-selected-store`, `dry-profile-reuse`.
+- **Phase 2 — Enable OpenVaultDB (user-owned storage).** Adds the user-facing storage choice and a **minimal InGitDB-backed OpenVaultDB engine** behind the same store seam, so a space can live in the user's own vault. Sneat connects as one OpenVaultDB application with one Connect grant per space, and read behavior is identical to cloud. Realizes REQs `choose-storage-engine`, `single-grant-per-space`, `read-parity-across-engines`, and extends `onboarding-records-to-selected-store` to the OpenVaultDB store.
+
+Each REQ below is tagged **[P1]** or **[P2]**. Phase 1 proves the FillLess DRY integration *on the storage seam* without OpenVaultDB; Phase 2 lights up user-owned storage *on that same seam*. This restores the cloud-first / OpenVaultDB-fast-follow sequencing from the backstage idea `filless-openvaultdb` (superseding the earlier "OpenVaultDB delivered inside a single MVP" scope note) — the seam built and exercised in Phase 1 is what keeps Phase 2 honest and small.
 
 ### Storage-engine choice is made once, per space
 
 #### REQ: choose-storage-engine
 
-During ReQuoter onboarding, **before any space record is created**, the user MUST be offered a choice of where this space's data lives: the **Sneat.app cloud** (default) or **their own OpenVaultDB**. The chosen engine is recorded on the space and applies to the **whole space** (every module), not per module.
+**[P2]** During ReQuoter onboarding, **before any space record is created**, the user MUST be offered a choice of where this space's data lives: the **Sneat.app cloud** (default) or **their own OpenVaultDB**. The chosen engine is recorded on the space and applies to the **whole space** (every module), not per module.
 
 #### REQ: cloud-default
 
-If the user does not change the storage engine, the space MUST default to the **Sneat.app cloud** engine, and the choice MUST never block completing onboarding — a user who ignores it gets a working, cloud-backed space.
+**[P1]** If the user does not change the storage engine, the space MUST default to the **Sneat.app cloud** engine, and the choice MUST never block completing onboarding — a user who ignores it gets a working, cloud-backed space.
 
 ### One sneat.app store over many engines
 
 #### REQ: store-engine-abstraction
 
-Every module that participates in the flow (`Assetus`, `contactus`, `Calendarius`, FillLess, ReQuoter) MUST read and write through the one **sneat.app store** (DALGO underneath). The space's selected engine backs all of them, and no module MUST contain an engine-specific (Firestore-vs-OpenVaultDB) code path — the engine is a property of the space, transparent to modules.
+**[P1]** Every module that participates in the flow (`Assetus`, `contactus`, `Calendarius`, FillLess, ReQuoter) MUST read and write through the one **sneat.app store** (DALGO underneath). The space's selected engine backs all of them, and no module MUST contain an engine-specific (Firestore-vs-OpenVaultDB) code path — the engine is a property of the space, transparent to modules.
 
 #### REQ: single-grant-per-space
 
-When OpenVaultDB is the selected engine, Sneat MUST connect as a **single OpenVaultDB application holding exactly one Connect grant** for the space's namespace; all modules operate within that one grant. The system MUST NOT request a separate per-module or per-product vault grant.
+**[P2]** When OpenVaultDB is the selected engine, Sneat MUST connect as a **single OpenVaultDB application holding exactly one Connect grant** for the space's namespace; all modules operate within that one grant. The system MUST NOT request a separate per-module or per-product vault grant.
 
 ### Onboarding creates the space's records in the selected store
 
 #### REQ: onboarding-records-to-selected-store
 
-Completing ReQuoter onboarding MUST create, in the **selected** store: the **car** as an `Assetus` asset, the **drivers/family** as `contactus` people, the **current insurance contract** as a `Calendarius` event, and the **FillLess/ReQuoter profile**. The Calendarius event MUST be created through `Calendarius`'s own endpoints or facade methods (the exact API path is Calendarius's concern), not a ReQuoter-local fallback record. None of these records MUST be written to any store other than the space's selected one.
+**[P1; extended in P2]** Completing ReQuoter onboarding MUST create, in the **selected** store: the **car** as an `Assetus` asset, the **drivers/family** as `contactus` people, the **current insurance contract** as a `Calendarius` event, and the **FillLess/ReQuoter profile**. The Calendarius event MUST be created through `Calendarius`'s own endpoints or facade methods (the exact API path is Calendarius's concern), not a ReQuoter-local fallback record. None of these records MUST be written to any store other than the space's selected one.
 
 #### REQ: read-parity-across-engines
 
-Reading those records back to drive the provider quote handoff MUST produce **identical** results regardless of the selected engine. ReQuoter behavior MUST NOT depend on which engine backs the space.
+**[P2]** Reading those records back to drive the provider quote handoff MUST produce **identical** results regardless of the selected engine. ReQuoter behavior MUST NOT depend on which engine backs the space.
 
 ### DRY: enter once, reuse (FillLess)
 
 #### REQ: dry-profile-reuse
 
-ReQuoter MUST obtain drivers, vehicle and address from the **consented FillLess view** rather than re-collecting them. Data entered once during onboarding MUST NOT be re-requested from the user to prepare a provider handoff.
+**[P1]** ReQuoter MUST obtain drivers, vehicle and address from the **consented FillLess view** rather than re-collecting them. Data entered once during onboarding MUST NOT be re-requested from the user to prepare a provider handoff.
 
 ## Dependencies
 
@@ -71,6 +78,7 @@ ReQuoter MUST obtain drivers, vehicle and address from the **consented FillLess 
 
 ### AC: storage-engine-offered-at-onboarding
 
+**[P2]**
 Scenario: User picks where the space lives
 Given a user starting ReQuoter onboarding for a new space
 When they reach the storage step
@@ -79,6 +87,7 @@ And the selected engine is recorded on the space before any record is created
 
 ### AC: cloud-is-default
 
+**[P1]**
 Scenario: Defaulting to cloud
 Given a user who completes onboarding without changing the storage engine
 When the space is created
@@ -87,6 +96,7 @@ And onboarding completes without the storage choice ever blocking it
 
 ### AC: modules-persist-through-one-store
 
+**[P1]** (E = Firestore cloud in Phase 1; any engine in Phase 2)
 Scenario: Engine-agnostic persistence
 Given a space whose storage engine is set to E
 When `Assetus`, `contactus`, `Calendarius`, FillLess or ReQuoter reads or writes a record
@@ -95,6 +105,7 @@ And no module executes an engine-specific (Firestore-vs-OpenVaultDB) code path
 
 ### AC: one-grant-per-space
 
+**[P2]**
 Scenario: Single OpenVaultDB grant for the whole space
 Given a user selects "My OpenVaultDB" during onboarding
 When the space connects to the vault
@@ -103,6 +114,7 @@ And every module operates within that one grant, with no additional per-module g
 
 ### AC: records-land-in-the-selected-store
 
+**[P1; extended in P2]** (E = cloud in Phase 1; cloud or OpenVaultDB in Phase 2)
 Scenario: Onboarding writes only to the chosen store
 Given a user selected storage engine E and completes onboarding
 When the flow finishes
@@ -111,6 +123,7 @@ And none of those records exist in any other store
 
 ### AC: read-parity-across-engines
 
+**[P2]**
 Scenario: Same result on cloud and on OpenVaultDB
 Given the identical onboarding completed once with engine = cloud and once with engine = OpenVaultDB
 When ReQuoter reads the profile to prepare a provider quote handoff
@@ -118,6 +131,7 @@ Then the prepared handoff data is identical in both cases
 
 ### AC: enter-once-reuse-for-handoff
 
+**[P1]**
 Scenario: No re-typing for the provider handoff
 Given a completed profile in the space
 When ReQuoter prepares a provider handoff
