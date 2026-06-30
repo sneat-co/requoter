@@ -5,3 +5,12 @@ project:
     host: github.com
     org: sneat-co
     repo: requoter
+
+# Reviewer gates are event-keyed (gates.<event>). The specify skill's gate
+# fires at feature.approved. At minimum, a type: human entry captures the
+# user's own approval.
+gates:
+    feature.approved:
+        reviewers:
+            - name: human-approval
+              type: human

@@ -10,6 +10,7 @@ Pre-spec one-pagers. Each Idea is a lint-clean problem-direction-MVP one-pager t
 
 | Idea | Status | Date | Owner | Promotes To |
 |------|--------|------|-------|-------------|
+| [ai-form-autofill](ai-form-autofill.md) | Specifying | 2026-06-30 | alex | extension-auth-profile-api, form-reader, mapping-resolver-cache, observe-and-learn, profile-autofill-review |
 
 ## Open Questions
 

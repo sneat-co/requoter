@@ -1,0 +1,92 @@
+---
+format: https://specscore.md/feature-specification
+status: In Review
+---
+
+# Feature: Profile autofill & review-and-submit
+
+> [SpecScore.**Studio**](https://specscore.studio): | [Explore](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/profile-autofill-review?op=explore) | [Edit](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/profile-autofill-review?op=edit) | [Ask question](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/profile-autofill-review?op=ask) | [Request change](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/profile-autofill-review?op=request-change) |
+**Status:** In Review
+**Source Ideas:** ai-form-autofill
+
+## Summary
+
+Fetch profile values, apply a mapping to the live DOM (framework-safe), and present a review-before-submit UX with a fill report.
+
+## Problem
+
+Once a form is mapped, the user's stored values must actually land in the right
+fields — including framework-controlled inputs that ignore a naive
+`input.value = x` — and the user must be able to trust and verify the result.
+Because this is PII autofill, the user must see what was filled and submit the
+form himself; we never auto-submit.
+
+## Behavior
+
+### Value retrieval
+
+#### REQ: fetch-values-locally
+
+The background service worker fetches the signed-in user's profile values from
+the Profile API and hands the content script a `{selector → value}` set built
+from the served mapping. Values exist only in the extension and the page; they
+are never sent to the resolver or cache.
+
+### Framework-safe fill
+
+#### REQ: apply-mapping
+
+The mapping applier writes each value to its field and dispatches the
+`input`/`change`/`blur` events needed for React/Angular/Vue-controlled inputs to
+register the change, then verifies the DOM value actually took. A field whose
+value did not "stick" is marked needs-attention rather than reported as filled.
+
+### Review before submit
+
+#### REQ: review-and-submit
+
+The popup/side panel lists every field grouped by state — filled (high
+confidence), low-confidence ("please check"), unmapped, and skipped — and lets
+the user edit any value before submitting. The extension never triggers the
+form's submit; the user clicks the site's own submit button. A fill report
+summarizes "N filled, M to check, K learned".
+
+## Acceptance Criteria
+
+### AC: framework-controlled input registers the value
+
+Scenario: fill a React-controlled field
+Given a form with a React-controlled input mapped to a profile value
+When the applier fills that field
+Then the framework's state reflects the new value and the field shows it after the dispatched events.
+
+### AC: failed fill is flagged, not falsely reported
+
+Scenario: value did not stick
+Given an input whose value does not persist after the applier writes it
+When the applier verifies the DOM value
+Then the field is marked needs-attention and is not counted as filled in the report.
+
+### AC: user reviews before any submission
+
+Scenario: human-in-the-loop submit
+Given the applier has filled a form
+When the fill completes
+Then the side panel shows each field grouped by state and the extension does not submit the form until the user clicks the site's own submit control.
+
+### AC: low-confidence fields are flagged for review
+
+Scenario: surface uncertain fills
+Given the served mapping marks one field as low-confidence
+When the review panel renders
+Then that field is shown in the "please check" group rather than as a confirmed fill.
+
+## Open Questions
+
+- Which held fields should default to "skipped" (not silently autofilled) for sensitivity reasons.
+
+---
+*This document follows the https://specscore.md/feature-specification*
+
+---
+*This document follows the https://specscore.md/feature-specification*
