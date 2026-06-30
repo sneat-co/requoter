@@ -3,7 +3,7 @@ format: https://specscore.md/feature-specification
 status: Approved
 ---
 
-# Feature: Onboarding wizard flow
+# Feature: Onboarding (single-form MVP)
 
 > [SpecScore.**Studio**](https://specscore.studio): | [Explore](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/onboarding-wizard-flow?op=explore) | [Edit](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/onboarding-wizard-flow?op=edit) | [Ask question](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/onboarding-wizard-flow?op=ask) | [Request change](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/onboarding-wizard-flow?op=request-change) |
 **Status:** Approved
@@ -11,122 +11,125 @@ status: Approved
 
 ## Summary
 
-Stepped Car->Drivers->Address->review flow with per-step autosave, resume, and a completion redirect to the profile details page.
+Simplified **single-form** onboarding for the MVP: one page collecting Car,
+Drivers, Address, and Cover, submitted in a single call to the requoter-backend
+onboard endpoint to create the quote-ready profile, then redirecting to the
+profile details page. Runs both standalone and embedded in the main Sneat app.
+The stepped Car→Drivers→Address→Review wizard (per-step autosave + resume) is
+**deferred** as a post-MVP enhancement.
 
 ## Problem
 
-A car-quote-ready profile is a lot of data. Asked for all at once it gets
-abandoned; collected without saving it gets lost. The wizard must make the work
-feel small — short steps, progress that survives leaving — and end by handing the
-user to a real destination, not a dead end. It orchestrates the Car
-([[assetus-car-integration]]) and Drivers ([[driver-block]]) steps over the
-[[profile-data-model]] schema.
+A car-quote-ready profile is a lot of data, but the MVP needs to ship the
+end-to-end flow fast and keep it easy to test. A full stepped wizard (per-step
+autosave, resume-at-furthest-incomplete, cross-device state) is valuable but
+heavy. For the MVP we collect everything on **one form** and persist it in a
+**single submit**, trading progressive-save convenience for a much smaller,
+fully-testable surface. The form orchestrates the Car
+([[assetus-car-integration]]) and Drivers ([[driver-block]]) sections over the
+[[profile-data-model]] schema and hands off to [[requoter-backend]] on submit.
 
 ## Behavior
 
-This feature builds a NEW stepped wizard because no reusable multi-step wizard
-exists in the Sneat ecosystem: the `@sneat/wizard` lib is only a
-`RadioGroupToSelectComponent` (a form control), and the closest step-engine
-precedent, contactus `PersonWizardComponent`, is progressive-disclosure,
-domain-coupled, and has no per-step autosave/resume (which this feature
-requires). It will borrow PersonWizard's step-engine mechanics (formOrder +
-filter/skip + openNext + per-step value detection) and reuse
-`RadioGroupToSelectComponent` as a step input.
+The MVP onboarding is a **single form**, not a multi-step wizard: all sections
+live on one page and are submitted together. There is no step engine, no back/next
+navigation, and no per-step persistence — which is exactly why the MVP scope is
+small and easy to e2e. (The richer stepped wizard is recorded as a future
+enhancement, not built here.)
 
-### Stepped flow
+### Single-form layout
 
-#### REQ: step-order
+#### REQ: single-form-layout
 
-The wizard runs steps in order **Car → Drivers → Address → Review**, car-first
-for activation. Each step is independently navigable (back/next), and the Review
-step summarises the whole profile before completion. The user can always move
-back without losing entered data.
+The MVP onboarding MUST present **one form** containing all sections — **Car**,
+**Drivers**, **Address**, and **Cover** — on a single page. The Drivers section
+composes the [[driver-block]] list (add/remove, primary, non-driving proposer) and
+the Car section composes [[assetus-car-integration]] selection; both write into the
+[[profile-data-model]] shape. There are no separate wizard steps and no back/next
+navigation.
 
-### Autosave per step
+### Single submit
 
-#### REQ: autosave
+#### REQ: single-submit-onboard
 
-Completing or leaving a step persists that step's data to the backend
-immediately, against the [[profile-data-model]] schema, without waiting for the
-final step. A network failure on autosave surfaces a non-blocking retry and does
-not lose the in-step input.
-
-### Resume
-
-#### REQ: resume
-
-Returning to the wizard after leaving resumes at the furthest incomplete step
-with all previously-saved data restored, on any device signed into the Space.
+Submitting the form once MUST create everything in a **single call** to the
+requoter-backend onboard endpoint (`POST /v0/requoter/onboard`), which orchestrates
+the canonical-module facades and the profile store. Nothing is persisted before
+submit. If submit fails (validation or backend error), the form MUST surface the
+error without losing the user's entered input.
 
 ### Completion redirect
 
 #### REQ: completion-redirect
 
-On finishing the Review step, the wizard persists the profile and **redirects to
-the profile details page** using the returned id with `replaceUrl` (per Sneat UX
-standards) — never leaving the user on the final wizard step.
+On a successful submit, the form MUST **redirect to the profile details page**
+using the returned `profileId` with `replaceUrl` (per Sneat UX standards) — never
+leaving the user on the submitted form.
 
 ### Dual-host availability
 
 #### REQ: dual-host-availability
 
-The wizard MUST be packaged as a **host-agnostic surface** in
-`@sneat/extension-requoter-shared` (its components, routes, and a provider,
-following the Sneat extension pattern) so the **same** wizard runs both in the
-standalone `requoter-app` **and embedded in the main Sneat app (`sneat-apps`)**.
-It MUST NOT depend on anything specific to the standalone app shell: auth, the
-active Space context, and navigation are taken from the shared Sneat platform
-packages so either host can mount the wizard by importing the shared lib and
-registering its routes/provider. Adding the wizard to a host MUST NOT require
-forking or copying its components.
+The onboarding form MUST be packaged as a **host-agnostic surface** in
+`@sneat/extension-requoter-shared` (its component, route, and a provider, following
+the Sneat extension pattern) so the **same** form runs both in the standalone
+`requoter-app` **and embedded in the main Sneat app (`sneat-apps`)**. It MUST NOT
+depend on anything specific to the standalone app shell: auth, the active Space
+context, and navigation are taken from the shared Sneat platform packages so either
+host can mount it by importing the shared lib and registering its route/provider.
+Adding the form to a host MUST NOT require forking or copying its component.
 
 ## Acceptance Criteria
 
-### AC: steps-run-car-first-and-are-reversible (verifies REQ:step-order)
+### AC: single-form-shows-all-sections (verifies REQ:single-form-layout)
 
-Scenario: navigate the flow
-Given a new user starts the wizard
-When they proceed through it
-Then the first step is Car, the order is Car → Drivers → Address → Review, and moving back to a prior step preserves its entered data.
+Scenario: one page collects everything
+Given a user starting onboarding
+When the form renders
+Then the Car, Drivers, Address, and Cover sections are all present on a single page with no separate wizard steps or back/next navigation.
 
-### AC: each-step-autosaves (verifies REQ:autosave)
+### AC: single-submit-creates-profile (verifies REQ:single-submit-onboard)
 
-Scenario: progress persists per step
-Given the user completes the Car step and then closes the app
-When they reopen the wizard
-Then the Car data they entered is still present without having finished the wizard.
+Scenario: one submit creates the profile
+Given a completed onboarding form
+When the user submits it
+Then exactly one call is made to `POST /v0/requoter/onboard` and, on success, the car, drivers/family, insurance happening, and the requoter profile are created.
 
-### AC: resume-lands-on-the-furthest-incomplete-step (verifies REQ:resume)
+### AC: submit-failure-keeps-input (verifies REQ:single-submit-onboard)
 
-Scenario: resume after leaving
-Given a user who completed Car and Drivers but not Address
-When they return to the wizard
-Then it opens at the Address step with Car and Drivers data restored.
-
-### AC: autosave-failure-does-not-lose-input (verifies REQ:autosave)
-
-Scenario: offline during a step
-Given the backend is unreachable when a step autosaves
-When the save fails
-Then the user sees a non-blocking retry and the entered values remain in the form.
+Scenario: backend rejects the submit
+Given the onboarding form is submitted and the backend call fails
+When the failure returns
+Then the user sees the error and the entered values remain in the form (nothing is lost and the user is not redirected).
 
 ### AC: completion-redirects-to-profile-details (verifies REQ:completion-redirect)
 
-Scenario: finish the wizard
-Given the user completes the Review step
-When the profile is saved
-Then they are redirected to the new profile's details page using the returned id with `replaceUrl`, not left on the wizard.
+Scenario: finish onboarding
+Given the user submits a valid form
+When the profile is created
+Then they are redirected to the new profile's details page using the returned `profileId` with `replaceUrl`, not left on the form.
 
-### AC: wizard-runs-in-both-hosts (verifies REQ:dual-host-availability)
+### AC: form-runs-in-both-hosts (verifies REQ:dual-host-availability)
 
-Scenario: same wizard, two hosts
-Given the onboarding wizard packaged in `@sneat/extension-requoter-shared`
+Scenario: same form, two hosts
+Given the onboarding form packaged in `@sneat/extension-requoter-shared`
 When it is mounted in the standalone `requoter-app` and, separately, in the main `sneat-apps` app
-Then it renders and completes the identical Car → Drivers → Address → Review flow in both, sourcing auth, Space context, and navigation from the shared platform, with no standalone-app-only dependency and no forked copy of its components.
+Then it renders and submits the identical single-form flow in both, sourcing auth, Space context, and navigation from the shared platform, with no standalone-app-only dependency and no forked copy of its component.
 
 ## Open Questions
 
 None at this time.
+
+## Future enhancement (deferred, not in MVP)
+
+The stepped **Car→Drivers→Address→Review wizard** with per-step autosave,
+resume-at-furthest-incomplete, and cross-device draft state is a recognised
+follow-up. The reuse research stands: there is no reusable multi-step wizard in the
+Sneat ecosystem (`@sneat/wizard` is only `RadioGroupToSelectComponent`; contactus
+`PersonWizardComponent` is progressive-disclosure, domain-coupled, no
+autosave/resume), so the wizard — when built — would borrow PersonWizard's
+step-engine mechanics. It is intentionally **out of MVP scope** in favour of the
+single form above.
 
 ---
 *This document follows the https://specscore.md/feature-specification*

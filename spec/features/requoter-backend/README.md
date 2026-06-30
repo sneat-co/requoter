@@ -1,12 +1,12 @@
 ---
 format: https://specscore.md/feature-specification
-status: In Review
+status: Approved
 ---
 
 # Feature: ReQuoter backend orchestration endpoint
 
 > [SpecScore.**Studio**](https://specscore.studio): | [Explore](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/requoter-backend?op=explore) | [Edit](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/requoter-backend?op=edit) | [Ask question](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/requoter-backend?op=ask) | [Request change](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/requoter-backend?op=request-change) |
-**Status:** In Review
+**Status:** Approved
 **Source Ideas:** —
 
 ## Summary
@@ -107,7 +107,7 @@ over those modules. The profile shape mirrors `IProfileDbo` from
 Scenario: one call creates the quote records
 Given an authenticated Space member posting a valid onboarding request
 When `POST /v0/requoter/onboard` is handled
-Then it returns 201 with references to the created `Assetus` asset, `contactus` people, and `Calendarius` happening.
+Then it returns 201 with references to the created `Assetus` asset, `contactus` people, `Calendarius` happening, and the created `profileId`.
 
 ### AC: records-created-via-module-facades (verifies REQ:facade-orchestration)
 
