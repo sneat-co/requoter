@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://requoter.app/sitemap-index.xml

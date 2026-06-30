@@ -1,0 +1,34 @@
+/*
+ * ReQuoter.app design tokens — "calm trust & savings".
+ * Teal-green primary (money / fresh) over deep slate ink — deliberately
+ * distinct from RSVP.express's warm coral and GameBoard's dark scoreboard.
+ */
+:root {
+  /* Brand — teal → mint */
+  --rq-teal: #0d9488;          /* primary — CTAs, accents */
+  --rq-teal-strong: #0f766e;   /* hover / shade */
+  --rq-mint: #5eead4;          /* light accent */
+  --rq-ink: #0f2233;           /* primary text + footer */
+  --rq-muted: #5b7186;         /* muted text */
+
+  /* Chrome */
+  --rq-bg: #f8fafb;            /* page background */
+  --rq-surface: #ffffff;       /* cards */
+  --rq-soft: #f0f7f6;          /* alt section */
+  --rq-hero-1: #eafaf6;        /* hero gradient top */
+  --rq-hero-2: #d6f1ea;        /* hero gradient bottom */
+  --rq-border: #e2ecea;
+  --rq-danger: #d64545;
+
+  /* Status pills */
+  --rq-live-bg: #d1fae5;
+  --rq-live-ink: #065f46;
+  --rq-soon-bg: #eef2f6;
+  --rq-soon-ink: #5b7186;
+
+  /* Type & shape */
+  --rq-font-sans: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --rq-radius: 16px;
+  --rq-radius-pill: 999px;
+  --rq-shadow: 0 10px 26px rgba(15, 34, 51, 0.12);
+}
