@@ -1,8 +1,11 @@
 import { Route } from '@angular/router';
+import { requoterOnboardingRoutes } from './pages/onboarding/requoter-onboarding-routes';
 // import {AuthGuard} from '../../services/auth-guard.service';
 // import {guardRoute} from '../../utils/guard-route';
 
 export const templateRoutes: Route[] = [
+  // Single-form onboarding (space/:.../onboarding) + its profile-details exit.
+  ...requoterOnboardingRoutes,
   {
     path: 'lists',
     data: { title: 'Lists' },

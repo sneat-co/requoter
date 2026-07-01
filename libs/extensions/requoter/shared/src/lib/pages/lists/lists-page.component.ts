@@ -252,6 +252,16 @@ export class ListsPageComponent extends SpaceBaseComponent {
       .catch(this.errorLogger.logErrorHandler('Failed to navigate to list'));
   }
 
+  /** Entry point into the single-form onboarding flow. */
+  startOnboarding(): void {
+    if (!this.space) {
+      return;
+    }
+    this.spaceParams.spaceNavService
+      .navigateForwardToSpacePage(this.space, 'onboarding')
+      .catch(this.errorLogger.logErrorHandler('Failed to open onboarding'));
+  }
+
   addTo(event: Event, listType?: ListType): void {
     event.preventDefault();
     event.stopPropagation();

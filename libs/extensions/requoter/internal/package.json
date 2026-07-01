@@ -14,8 +14,7 @@
     "@sneat/space-models": "^0.9.0",
     "@sneat/space-services": "^0.9.0",
     "@sneat/extension-requoter-contract": "^0.0.1",
-    "vitest": "^4.0.9",
-    "@sneat/extension-contactus-contract": "0.12.1"
+    "vitest": "^4.0.9"
   },
   "sideEffects": false
 }

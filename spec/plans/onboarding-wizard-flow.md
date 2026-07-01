@@ -1,10 +1,10 @@
 ---
 format: https://specscore.md/plan-specification
-status: Approved
+status: Implemented
 ---
 # Plan: Onboarding (single-form MVP)
 
-**Status:** Approved
+**Status:** Implemented
 **Source Feature:** onboarding-wizard-flow
 **Date:** 2026-06-30
 **Owner:** alex
@@ -39,71 +39,90 @@ commit. Run a lib's tests with `pnpm exec nx test ext-requoter-<shared|internal>
 
 **Verifies:** onboarding-wizard-flow#ac:single-form-shows-all-sections
 **Depends-On:** —
-**Status:** planning
+**Status:** complete
 
 Create `libs/extensions/requoter/shared/src/lib/pages/onboarding/onboarding-form.page.ts`
-(+`.html`) presenting **Car**, **Drivers**, **Address** and **Cover** sections on a
-single page (composing the `driver-block` list and `assetus-car-integration`
-selection), bound to a `profile-data-model` draft, with no wizard steps or
-back/next. TDD: `onboarding-form.page.spec.ts` asserts all four sections render on
-one page with no step navigation; implement minimally to green, then commit.
+presenting **Car**, **Drivers**, **Address** and **Cover** (current-insurance)
+sections on a single page, with no wizard steps or back/next. TDD: implemented as
+an inline-template `OnboardingFormPageComponent` extending `SpaceBaseComponent`,
+reusing the relocated `requoter-car-block` for the Car section.
+
+**Notes:** The Car/Drivers block components were first relocated
+`internal → shared` (they import only contract tokens, so `shared` is their
+correct tier and the form can compose them). The Drivers section captures new
+drivers by name (matching the backend `OnboardDriver{firstName,lastName,isPrimary}`)
+rather than the contact-picker `driver-block`, which is the create-new-space
+reality of onboarding; the contact-linked `driver-block` remains the profile-edit
+path. `assetus-car-integration` (rich vehicle picker) stays a follow-up — the MVP
+uses the plain `IOnboardCar` form.
 
 ### Task 2: Submit to the onboard endpoint
 
 **Verifies:** onboarding-wizard-flow#ac:single-submit-creates-profile
 **Depends-On:** 1
-**Status:** planning
+**Status:** complete
 
-Add `OnboardingSubmitService` in
-`libs/extensions/requoter/internal/src/lib/services/onboarding-submit.service.ts`
-that assembles the onboarding request and POSTs it **once** to
-`/v0/requoter/onboard`, returning the created `profileId` plus record references;
-wire the form's submit to call it exactly once. TDD:
-`onboarding-submit.service.spec.ts` asserts a single POST is made and the result
-carries `profileId`; implement minimally to green, then commit.
+Assemble the onboarding request and POST it **once** to `/v0/requoter/onboard`,
+returning the created `profileID` plus record references. TDD via two pure,
+unit-tested helpers: `build-onboard-request.ts` (`buildOnboardRequest`) maps the
+Car/Drivers/Cover draft to `IOnboardRequest`; `submit-onboarding.ts`
+(`submitOnboarding`) performs the single subscribe (`firstValueFrom`) and returns
+the outcome. The form's submit calls them exactly once.
+
+**Notes:** Reuses the existing `REQUOTER_ONBOARD_SERVICE` (contract token, impl
+`RequoterOnboardService` in `-internal`, already bound by `provideRequoterInternal()`)
+instead of adding a separate `OnboardingSubmitService` — the existing service
+already makes the single onboard POST and returns `IOnboardResponse.profileID`, so
+a second service would duplicate it. The shared form injects only the contract
+token, never the impl.
 
 ### Task 3: Submit failure keeps input
 
 **Verifies:** onboarding-wizard-flow#ac:submit-failure-keeps-input
 **Depends-On:** 2
-**Status:** planning
+**Status:** complete
 
-Handle a rejected submit in `onboarding-form.page.ts`: surface the error
-(Ionic toast/inline action) and keep the form values intact without redirecting.
-TDD: extend `onboarding-form.page.spec.ts` with a case where the submit call
-rejects, asserting the error is shown, values remain, and no navigation occurs;
-implement minimally to green, then commit.
+A rejected submit is handled in `submitOnboarding`: it does NOT navigate and
+returns `{status:'error', error}`; the page sets an error note and leaves every
+section signal untouched (values kept). TDD: `submit-onboarding.spec.ts` asserts
+that on failure the redirect callback is never invoked and the error is returned.
 
 ### Task 4: Completion redirect to profile details
 
 **Verifies:** onboarding-wizard-flow#ac:completion-redirects-to-profile-details
 **Depends-On:** 2
-**Status:** planning
+**Status:** complete
 
-On a successful submit, navigate to the profile details page using the returned
-`profileId` with `replaceUrl`, never leaving the user on the form, wired in
-`onboarding-form.page.ts`. TDD: extend `onboarding-form.page.spec.ts` asserting a
-successful submit triggers navigation to the details route for the returned
-`profileId` with `replaceUrl: true`; implement minimally to green, then commit.
+On a successful submit, `submitOnboarding` navigates to `profile/<profileID>`
+(`profileDetailsPath`) with `replaceUrl: true`, never leaving the user on the
+form. TDD: `submit-onboarding.spec.ts` asserts the redirect callback is called
+once with `('profile/p9', {replaceUrl:true})`.
+
+**Notes:** The details page owner is `profile-autofill-review` (not yet built),
+so a minimal real `ProfileDetailsPageComponent` (route `profile/:profileID`) is
+included as the wired exit screen — it confirms creation and links back to lists,
+so the flow never dead-ends on a 404. The rich autofilled view lands with
+`profile-autofill-review`.
 
 ### Task 5: Host-agnostic packaging + dual-host registration
 
 **Verifies:** onboarding-wizard-flow#ac:form-runs-in-both-hosts
 **Depends-On:** 1, 4
-**Status:** planning
+**Status:** complete
 
-Expose the form host-agnostically from `@sneat/extension-requoter-shared`:
-`requoterOnboardingRoutes` + `provideRequoterOnboarding()` taking auth, Space
-context, and navigation from the shared Sneat platform — with no import from the
-standalone `requoter-app` shell. Register the route in `apps/requoter-app`. TDD:
-a spec asserting the form route/component resolves from the shared lib using
-platform-provided auth/Space (no standalone-only dependency), then implement to
-green. Cross-repo follow-up (tracked, not a code change in this repo): `sneat-apps`
-consumes the same export to mount the identical form — add `...requoterOnboardingRoutes`
-to `libs/space/pages/src/lib/space/space-routing.module.ts`, `...provideRequoterOnboarding()`
-to `apps/sneat-app/src/main.ts`, and pin the packages in `pnpm-workspace.yaml`; if
-that repo is not in the working set, leave a `**Notes:**` pointer rather than
-blocking this task.
+The form is exposed host-agnostically from `@sneat/extension-requoter-shared` via
+`requoterOnboardingRoutes` (spread into `templateRoutes`), mounted under the space
+shell that provides `SpaceComponentBaseParams` (Space context, auth, navigation).
+`requoter-app` already mounts `templateRoutes`, so onboarding resolves at
+`space/:spaceType/:spaceID/onboarding` with no standalone-only dependency and no
+forked component; entry is wired from the lists page ("Get a quote").
+
+**Notes:** No separate `provideRequoterOnboarding()` was needed — the only DI the
+form requires is `REQUOTER_ONBOARD_SERVICE`, already provided by
+`provideRequoterInternal()` which both hosts call at bootstrap. Cross-repo
+follow-up (tracked, `sneat-apps` not in the working set): consume the same
+`requoterOnboardingRoutes` export in `sneat-apps` space routing to mount the
+identical form.
 
 ## Open Questions
 
