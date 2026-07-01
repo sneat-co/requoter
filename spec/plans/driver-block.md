@@ -4,7 +4,7 @@ status: Approved
 ---
 # Plan: driver block
 
-**Status:** Approved
+**Status:** Implemented
 **Source Feature:** driver-block
 **Date:** 2026-06-30
 **Owner:** alex
@@ -103,15 +103,19 @@ once `pnpm exec nx test ext-requoter-internal` passes.
 
 **Verifies:** driver-block#ac:add-and-remove-drivers, driver-block#ac:switch-primary-moves-flag, driver-block#ac:non-driving-proposer-supported
 **Depends-On:** 1, 2, 5
-**Status:** planning
+**Status:** complete
 
-Create the drivers-block component under
-`libs/extensions/requoter/shared/src/lib/pages/drivers/drivers-block.component.ts`
-(+`.html`) wiring add/remove, the primary toggle, and the non-driving-proposer switch to
-the Task 1/2/5 pure functions. Add a failing
-`libs/extensions/requoter/shared/src/lib/pages/drivers/drivers-block.component.spec.ts`
-asserting the rendered list and emitted mutations, implement minimally, and commit once
-`pnpm exec nx test ext-requoter-shared` is green.
+Implemented as `DriversBlockComponent` (selector `requoter-drivers-block`) in
+`libs/extensions/requoter/internal/src/lib/drivers/drivers-block.component.ts`
+— placed in `internal` (not `shared`) so it can consume the co-located Task 1/2/5
+pure functions without crossing the `shared !-> internal` nx boundary. The user
+picks multiple drivers from the Space's existing people, reusing contactus via
+**`CONTACTUS_SPACE_SERVICE` from `@sneat/extension-contactus-contract` only**
+(cross-extension contract-only rule — never contactus `-shared`/`-internal`);
+each chosen contact becomes an `IDriver` (contactId + names) managed by the pure
+functions (add/switch-primary/remove-with-reassignment). TDD: 5 TestBed specs
+(`drivers-block.component.spec.ts`, mock `CONTACTUS_SPACE_SERVICE`) green; nx lint
+(module boundaries) + build clean; run `pnpm exec nx test ext-requoter-internal`.
 
 ## Open Questions
 
