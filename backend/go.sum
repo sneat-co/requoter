@@ -71,6 +71,8 @@ github.com/sneat-co/contactus-ext/backend v0.1.0 h1:b5C8+gxOoyxAzEilMZaQ/LXTtgdy
 github.com/sneat-co/contactus-ext/backend v0.1.0/go.mod h1:B6Ivk2AM/KCpLPIZpdMwjam9vYRYRXDie0mFCeessEM=
 github.com/sneat-co/contactus/backend v0.1.2 h1:d8kYz+Vz+Ri4EP7vWp9LwswhiLX5/XDtwdcvCI9hpKo=
 github.com/sneat-co/contactus/backend v0.1.2/go.mod h1:ZsQAHh/YsjD+tsw1cJddUh5wv6LwToUBxQcXe14SQ/k=
+github.com/sneat-co/sneat-core-modules v0.39.2 h1:Zj5FI49QyaTGV7jckpH6+rg9UjQhx8LimtDrhlyaNcU=
+github.com/sneat-co/sneat-core-modules v0.39.2/go.mod h1:WeJxTcbahlZjwAw/lXZkpNfv1vAtpECS6awzPbi3hoQ=
 github.com/sneat-co/sneat-go-core v0.56.0 h1:Yx2h0gsCmEYFN8kkEO33X/UviWcp1ivSfm2TgQInox8=
 github.com/sneat-co/sneat-go-core v0.56.0/go.mod h1:da7Yy6qj4QMs+PkeK+tr0Y7Eyw2A6hd7cKpLg8+N4Tk=
 github.com/stretchr/objx v0.1.0/go.mod h1:HFkY916IF+rwdDfMAkV7OtwuqBVzrE8GR6GFx+wExME=
