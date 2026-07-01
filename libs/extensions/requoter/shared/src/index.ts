@@ -6,6 +6,7 @@ export * from './lib/blocks/car/car-block.component';
 export * from './lib/blocks/drivers/drivers-list';
 export * from './lib/blocks/drivers/drivers-block.component';
 export * from './lib/pages/onboarding/build-onboard-request';
+export * from './lib/pages/onboarding/build-profile-view';
 export * from './lib/pages/onboarding/submit-onboarding';
 export * from './lib/pages/onboarding/onboarding-form.page';
 export * from './lib/pages/onboarding/profile-details.page';

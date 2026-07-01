@@ -9,6 +9,12 @@ import { ListService, RequoterOnboardService } from './services';
 // EVERY contract token to its concrete implementation so a consuming host wires all
 // of requoter's capabilities in one call. Consumers depend only on the contract
 // interfaces/tokens and never import this factory or the impl classes directly.
+//
+// Feature-scoped, lazily-loaded capabilities that pull in heavy cross-module
+// services (e.g. the profile read view, which needs Assetus's AssetService) are
+// NOT bound here — they ship as route-scoped provider bundles (see
+// `provideRequoterProfile()` / `requoterProfileRoutes`) so those services are
+// instantiated only when their route is actually opened, never at app root.
 export function provideRequoterInternal(): Provider[] {
   return [
     ListService,

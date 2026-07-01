@@ -42,9 +42,11 @@ implementation to make it pass, then commit. Run a lib's suite with
 
 **Verifies:** assetus-car-integration#ac:profile-keeps-reference-not-copy
 **Depends-On:** —
-**Status:** planning
+**Status:** complete
 
-Add `buildVehicleRef(asset)` in `libs/extensions/requoter/internal/src/lib/services/assetus-vehicle.mapper.ts` that maps a live Assetus asset to the contract `IVehicleRef` (`assetId`, `ownership`, and a `displayCache` of reg/make/model/year only — never a forked copy). Write `assetus-vehicle.mapper.spec.ts` asserting the produced ref carries id + ownership + cache and omits non-cached fields; minimal impl to green; commit.
+`assetToVehicleRef(asset)` in `libs/extensions/requoter/internal/src/lib/assetus/asset-to-vehicle-ref.ts` maps a live Assetus vehicle asset (`IAssetVehicleContext` from `@sneat/mod-assetus-core`) to the contract `IVehicleRef` — `assetId`, an `ownership` marker (possessed→owned, undisclosed→prospective), and a `displayCache` of make/model/reg/year only, never a forked copy. `asset-to-vehicle-ref.spec.ts` (5 tests) asserts the ref references the id, builds the cache, derives ownership, and tolerates a missing extra. It is consumed by the profile read/compose service behind `REQUOTER_PROFILE_SERVICE`.
+
+**Notes:** The remaining tasks (2–5: create owned/prospective via Assetus, select-without-duplicate, prospective-no-reminders, and the Car-step selection UI) are the write side and stay `planning` — the MVP onboarding creates the car server-side (`facade4requoter.Onboard`), so the frontend read primitive landed first to power the profile-details view.
 
 ### Task 2: Create owned/prospective car via Assetus
 

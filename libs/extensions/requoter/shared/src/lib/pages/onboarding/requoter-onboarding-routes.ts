@@ -15,11 +15,8 @@ export const requoterOnboardingRoutes: Route[] = [
     loadComponent: () =>
       import('./onboarding-form.page').then((m) => m.OnboardingFormPageComponent),
   },
-  {
-    // Exit target of a successful onboard (redirected to with replaceUrl).
-    path: 'profile/:profileID',
-    data: { title: 'Your quote profile' },
-    loadComponent: () =>
-      import('./profile-details.page').then((m) => m.ProfileDetailsPageComponent),
-  },
+  // The onboard success exit — `profile/:profileID` — is provided by
+  // `requoterProfileRoutes` in `@sneat/extension-requoter-internal`, which carries
+  // route-scoped providers (Assetus AssetService + the profile read service). The
+  // host mounts both bundles under the same space shell.
 ];
