@@ -19,6 +19,13 @@ describe('buildOnboardRequest', () => {
     expect(req.car.name).toBe('Toyota Corolla');
   });
 
+  it('preserves the car assetID so the backend references it', () => {
+    const req = buildOnboardRequest('s', draft({
+      car: { name: 'Toyota Corolla', assetID: 'asset123', make: 'Toyota', model: 'Corolla' },
+    }));
+    expect(req.car.assetID).toBe('asset123');
+  });
+
   it('drops drivers that have neither a first nor a last name', () => {
     const req = buildOnboardRequest('s', draft({
       drivers: [

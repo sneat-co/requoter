@@ -9,6 +9,6 @@ export * from './lib/blocks/drivers/drivers-block.component';
 export * from './lib/pages/onboarding/build-onboard-request';
 export * from './lib/pages/onboarding/build-profile-view';
 export * from './lib/pages/onboarding/submit-onboarding';
+export * from './lib/pages/onboarding/car-from-vehicle-ref';
 export * from './lib/pages/onboarding/onboarding-form.page';
 export * from './lib/pages/onboarding/profile-details.page';
-export * from './lib/pages/onboarding/requoter-onboarding-routes';

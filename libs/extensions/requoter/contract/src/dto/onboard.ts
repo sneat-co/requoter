@@ -2,6 +2,14 @@
 
 export interface IOnboardCar {
 	name: string;
+	/**
+	 * Assetus asset id of a car the frontend already created/selected (via the
+	 * Car step + REQUOTER_VEHICLE_SERVICE). When set, the onboard endpoint
+	 * REFERENCES this asset instead of creating a new one from the detail fields
+	 * below — the detail fields become advisory context. When empty, the backend
+	 * creates the car server-side as before (backward compatible).
+	 */
+	assetID?: string;
 	make?: string;
 	model?: string;
 	reg?: string;

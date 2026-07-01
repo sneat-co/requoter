@@ -1,11 +1,12 @@
 import { Route } from '@angular/router';
-import { requoterOnboardingRoutes } from './pages/onboarding/requoter-onboarding-routes';
 // import {AuthGuard} from '../../services/auth-guard.service';
 // import {guardRoute} from '../../utils/guard-route';
 
+// NOTE: the single-form onboarding route now lives in
+// `@sneat/extension-requoter-internal` as `requoterOnboardingRoutes` — it carries
+// route-scoped vehicle-service providers (Assetus AssetService) for the Car step,
+// which `shared` cannot provide. Hosts mount it alongside these template routes.
 export const templateRoutes: Route[] = [
-  // Single-form onboarding (space/:.../onboarding) + its profile-details exit.
-  ...requoterOnboardingRoutes,
   {
     path: 'lists',
     data: { title: 'Lists' },

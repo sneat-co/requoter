@@ -44,19 +44,24 @@ func Onboard(ctx facade.ContextWithUser, request dto4requoter.OnboardRequest) (r
 		return
 	}
 
-	// 1. Car — create it as an Assetus vehicle asset.
-	carReq := dto4assetus.CreateAssetRequest{
-		SpaceRequest: request.SpaceRequest,
-		Name:         request.Car.Name,
-		Category:     const4assetus.CategoryVehicles,
-		Type:         const4assetus.TypeVehicleCar,
+	// 1. Car — reference the asset the frontend already created/selected (Car step),
+	//    or create it as an Assetus vehicle asset when no assetID was supplied.
+	if request.Car.AssetID != "" {
+		response.AssetID = request.Car.AssetID
+	} else {
+		carReq := dto4assetus.CreateAssetRequest{
+			SpaceRequest: request.SpaceRequest,
+			Name:         request.Car.Name,
+			Category:     const4assetus.CategoryVehicles,
+			Type:         const4assetus.TypeVehicleCar,
+		}
+		var carResp dto4assetus.CreateAssetResponse
+		if carResp, err = facade4assetus.CreateAsset(ctx, carReq); err != nil {
+			response.FailedStep = "car"
+			return
+		}
+		response.AssetID = carResp.ID
 	}
-	var carResp dto4assetus.CreateAssetResponse
-	if carResp, err = facade4assetus.CreateAsset(ctx, carReq); err != nil {
-		response.FailedStep = "car"
-		return
-	}
-	response.AssetID = carResp.ID
 
 	// 2. Drivers/family — create each as a contactus member (person).
 	for _, d := range request.Drivers {

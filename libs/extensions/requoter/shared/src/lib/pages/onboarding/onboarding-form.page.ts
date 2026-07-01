@@ -7,14 +7,15 @@ import {
 } from '@angular/core';
 import {
   IAddress,
-  IOnboardCar,
   IOnboardDriver,
   IOnboardInsurance,
+  IVehicleRef,
   REQUOTER_ONBOARD_SERVICE,
 } from '@sneat/extension-requoter-contract';
 import { SpaceBaseComponent } from '@sneat/space-components';
-import { CarBlockComponent } from '../../blocks/car/car-block.component';
+import { CarStepComponent } from '../car-step/car-step.component';
 import { buildOnboardRequest } from './build-onboard-request';
+import { carFromVehicleRef } from './car-from-vehicle-ref';
 import { submitOnboarding } from './submit-onboarding';
 
 /**
@@ -27,6 +28,13 @@ import { submitOnboarding } from './submit-onboarding';
  * only the contract). On success it redirects to the new profile's details page
  * with `replaceUrl`; on failure it keeps every entered value and shows the error.
  *
+ * The **Car** section is the {@link CarStepComponent}, which creates/selects a
+ * real Assetus vehicle asset (via `REQUOTER_VEHICLE_SERVICE`) and emits an
+ * {@link IVehicleRef}. The onboard request then REFERENCES that asset by
+ * `car.assetID` (see {@link carFromVehicleRef}) instead of the backend creating
+ * the car from form fields — the car is picked/created before submit, so the
+ * onboarding route carries the route-scoped vehicle-service providers.
+ *
  * The testable logic lives in the pure `buildOnboardRequest` (assembly) and
  * `submitOnboarding` (submit-once / redirect / keep-input) helpers — this class
  * is the thin Angular shell that binds the sections and reflects submit state.
@@ -38,7 +46,7 @@ import { submitOnboarding } from './submit-onboarding';
 @Component({
   selector: 'requoter-onboarding-form-page',
   standalone: true,
-  imports: [CarBlockComponent],
+  imports: [CarStepComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: `
     <ion-header>
@@ -48,10 +56,16 @@ import { submitOnboarding } from './submit-onboarding';
       </ion-toolbar>
     </ion-header>
     <ion-content class="ion-padding">
-      <requoter-car-block
-        [($car)]="$car"
-        (validityChange)="$carValid.set($event)"
+      <requoter-car-step
+        [$space]="$space()"
+        (vehicleSelected)="onVehicleSelected($event)"
       />
+      @if ($vehicleRef(); as ref) {
+        <ion-item lines="none" color="light">
+          <ion-icon slot="start" name="checkmark-circle" color="success" />
+          <ion-label>Selected: {{ carLabel(ref) }}</ion-label>
+        </ion-item>
+      }
 
       <ion-list>
         <ion-list-header>Drivers</ion-list-header>
@@ -174,8 +188,8 @@ import { submitOnboarding } from './submit-onboarding';
 export class OnboardingFormPageComponent extends SpaceBaseComponent {
   private readonly onboardService = inject(REQUOTER_ONBOARD_SERVICE);
 
-  readonly $car = signal<IOnboardCar>({ name: '' });
-  readonly $carValid = signal(false);
+  /** The car chosen in the Car step — a real Assetus asset, referenced by id. */
+  readonly $vehicleRef = signal<IVehicleRef | undefined>(undefined);
   readonly $drivers = signal<IOnboardDriver[]>([
     { firstName: '', lastName: '', isPrimary: true },
   ]);
@@ -193,13 +207,24 @@ export class OnboardingFormPageComponent extends SpaceBaseComponent {
   );
   readonly $canSubmit = computed(
     () =>
-      this.$carValid() &&
+      !!this.$vehicleRef() &&
       this.$hasNamedDriver() &&
       this.$status() !== 'submitting',
   );
 
   constructor() {
     super();
+  }
+
+  /** Record the car the Car step created/selected. */
+  onVehicleSelected(ref: IVehicleRef): void {
+    this.$vehicleRef.set(ref);
+  }
+
+  /** Short display of the selected car for the confirmation line. */
+  carLabel(ref: IVehicleRef): string {
+    const dc = ref.displayCache;
+    return [dc.make, dc.model].filter(Boolean).join(' ') || dc.reg || 'Your car';
   }
 
   /** Extract the string value from an ion-input/date event. */
@@ -248,12 +273,13 @@ export class OnboardingFormPageComponent extends SpaceBaseComponent {
 
   async submit(): Promise<void> {
     const spaceID = this.$spaceID();
-    if (!spaceID || !this.$canSubmit()) {
+    const vehicleRef = this.$vehicleRef();
+    if (!spaceID || !vehicleRef || !this.$canSubmit()) {
       return;
     }
     this.$status.set('submitting');
     const request = buildOnboardRequest(spaceID, {
-      car: this.$car(),
+      car: carFromVehicleRef(vehicleRef),
       drivers: this.$drivers(),
       insurance: this.$insurance(),
     });

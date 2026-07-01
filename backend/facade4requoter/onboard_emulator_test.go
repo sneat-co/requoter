@@ -9,6 +9,9 @@ import (
 	"cloud.google.com/go/firestore"
 	"github.com/dal-go/dalgo/dal"
 	"github.com/dal-go/dalgo2firestore"
+	"github.com/sneat-co/assetus/backend/const4assetus"
+	"github.com/sneat-co/assetus/backend/dto4assetus"
+	"github.com/sneat-co/assetus/backend/facade4assetus"
 	"github.com/sneat-co/contactus-ext/backend/contactusmodels/briefs4contactus"
 	"github.com/sneat-co/contactus-ext/backend/contactusmodels/const4contactus"
 	"github.com/sneat-co/contactus/backend/dbo4contactus"
@@ -97,6 +100,68 @@ func TestOnboard_AgainstFirestoreEmulator(t *testing.T) {
 	}
 	t.Logf("ONBOARD OK (real Firestore): car=%s, insurance-doc=%s, renewal-happening=%s, %d contact(s)=%v, profile=%s",
 		resp.AssetID, resp.InsuranceDocID, resp.HappeningID, len(resp.ContactIDs), resp.ContactIDs, resp.ProfileID)
+}
+
+// TestOnboard_ReferencesExistingCar_AgainstFirestoreEmulator proves the
+// assetID-reference path: when the request carries Car.AssetID (the frontend Car
+// step already created/selected the Assetus vehicle), Onboard references that
+// asset instead of creating a new one — the returned AssetID equals the
+// pre-created id.
+func TestOnboard_ReferencesExistingCar_AgainstFirestoreEmulator(t *testing.T) {
+	if os.Getenv("FIRESTORE_EMULATOR_HOST") == "" {
+		t.Skip("set FIRESTORE_EMULATOR_HOST to run the Firestore-emulator E2E")
+	}
+	ctx := context.Background()
+	client, err := firestore.NewClient(ctx, "demo-requoter")
+	if err != nil {
+		t.Fatalf("firestore client: %v", err)
+	}
+	t.Cleanup(func() { _ = client.Close() })
+	db := dalgo2firestore.NewDatabase("(default)", client)
+	facade.GetSneatDB = func(context.Context) (dal.DB, error) { return db, nil }
+
+	const userID = "testuser2"
+	const spaceID coretypes.SpaceID = "testspace2"
+
+	seedSpace(t, ctx, db, spaceID, userID)
+	seedContactusMember(t, ctx, db, spaceID, userID)
+
+	userCtx := facade.NewContextWithUserID(ctx, userID)
+
+	// Pre-create the car the way the frontend Car step would (Assetus asset).
+	carResp, err := facade4assetus.CreateAsset(userCtx, dto4assetus.CreateAssetRequest{
+		SpaceRequest: dto4spaceus.SpaceRequest{SpaceID: spaceID},
+		Name:         "Pre-created Corolla",
+		Category:     const4assetus.CategoryVehicles,
+		Type:         const4assetus.TypeVehicleCar,
+	})
+	if err != nil {
+		t.Fatalf("pre-create car: %v", err)
+	}
+
+	req := dto4requoter.OnboardRequest{
+		SpaceRequest: dto4spaceus.SpaceRequest{SpaceID: spaceID},
+		// No name — the asset already exists; Onboard must reference it by id.
+		Car:     dto4requoter.OnboardCar{AssetID: carResp.ID},
+		Drivers: []dto4requoter.OnboardDriver{{FirstName: "Jane", LastName: "Doe", IsPrimary: true}},
+	}
+
+	resp, err := Onboard(userCtx, req)
+	if err != nil {
+		t.Fatalf("Onboard failed at step %q: %v", resp.FailedStep, err)
+	}
+	if resp.AssetID != carResp.ID {
+		t.Errorf("resp.AssetID = %q, want the pre-created %q (no new car should be created)", resp.AssetID, carResp.ID)
+	}
+
+	profile := dal4requoter.NewProfileEntry(spaceID, resp.ProfileID)
+	if err = db.Get(ctx, profile.Record); err != nil {
+		t.Fatalf("read back profile: %v", err)
+	}
+	if profile.Data.AssetID != carResp.ID {
+		t.Errorf("profile.AssetID = %q, want %q", profile.Data.AssetID, carResp.ID)
+	}
+	t.Logf("ONBOARD-REFERENCE OK: referenced pre-created car=%s, profile=%s", resp.AssetID, resp.ProfileID)
 }
 
 // seedSpace inserts a family space whose member is userID, satisfying the
