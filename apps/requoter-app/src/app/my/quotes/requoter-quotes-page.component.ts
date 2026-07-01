@@ -1,6 +1,13 @@
 import { Component, CUSTOM_ELEMENTS_SCHEMA, inject } from '@angular/core';
-import { RouterLink } from '@angular/router';
-import { AlertController } from '@ionic/angular/standalone';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { Router, RouterLink } from '@angular/router';
+import {
+  ActionSheetController,
+  ToastController,
+} from '@ionic/angular/standalone';
+import { SneatUserService } from '@sneat/auth-core';
+import { readCurrentSpace } from '@sneat/core';
+import { IQuoteSpace, resolveQuoteTarget } from './resolve-quote-target';
 
 interface IMockQuote {
   readonly id: string;
@@ -12,10 +19,10 @@ interface IMockQuote {
 }
 
 // STUB: the signed-in "My quotes" dashboard. Shows a MOCK list of quotes and a
-// "Create a new quote" button. The list is hard-coded placeholder data and the
-// create action is a stub (alert) — it will launch the onboarding wizard once
-// space selection for a standalone quote is wired. `/`, `/my` and `/my/` all
-// redirect here (see app.routes.ts).
+// "Create a new quote" button. The list is hard-coded placeholder data; the
+// create action is wired to the real space-scoped onboarding flow (the mock
+// quotes are the follow-up). `/`, `/my` and `/my/` all redirect here (see
+// app.routes.ts).
 @Component({
   selector: 'requoter-quotes-page',
   standalone: true,
@@ -65,7 +72,12 @@ interface IMockQuote {
   `,
 })
 export class RequoterQuotesPageComponent {
-  private readonly alertCtrl = inject(AlertController);
+  private readonly userService = inject(SneatUserService);
+  private readonly router = inject(Router);
+  private readonly actionSheetCtrl = inject(ActionSheetController);
+  private readonly toastCtrl = inject(ToastController);
+
+  private readonly $userState = toSignal(this.userService.userState);
 
   readonly quotes: readonly IMockQuote[] = [
     {
@@ -94,12 +106,63 @@ export class RequoterQuotesPageComponent {
     },
   ];
 
+  /**
+   * Launch the onboarding flow for a quote. Onboarding is space-scoped, so we
+   * resolve the target space from the user's spaces + the persisted current
+   * space (see {@link resolveQuoteTarget}): one space → go straight in; several
+   * → let the user pick; none → tell them to create a space first.
+   */
   async createQuote(): Promise<void> {
-    const alert = await this.alertCtrl.create({
-      header: 'Create a new quote',
-      message: 'The new-quote flow is coming soon.',
-      buttons: ['OK'],
+    const target = resolveQuoteTarget(this.userSpaces(), readCurrentSpace());
+    switch (target.action) {
+      case 'onboard':
+        await this.goToOnboarding(target.space);
+        break;
+      case 'pick':
+        await this.pickSpace(target.spaces);
+        break;
+      case 'no-space':
+        await this.presentNoSpaceToast();
+        break;
+    }
+  }
+
+  /** The current user's spaces, reduced to {id, type, title}. */
+  private userSpaces(): IQuoteSpace[] {
+    const spaces = this.$userState()?.record?.spaces ?? {};
+    return Object.entries(spaces).map(([id, brief]) => ({
+      id,
+      type: brief.type,
+      title: brief.title,
+    }));
+  }
+
+  private goToOnboarding(space: IQuoteSpace): Promise<boolean> {
+    return this.router.navigate(['/space', space.type, space.id, 'onboarding']);
+  }
+
+  private async pickSpace(spaces: readonly IQuoteSpace[]): Promise<void> {
+    const sheet = await this.actionSheetCtrl.create({
+      header: 'Which space is this quote for?',
+      buttons: [
+        ...spaces.map((s) => ({
+          text: s.title,
+          handler: () => {
+            void this.goToOnboarding(s);
+          },
+        })),
+        { text: 'Cancel', role: 'cancel' },
+      ],
     });
-    await alert.present();
+    await sheet.present();
+  }
+
+  private async presentNoSpaceToast(): Promise<void> {
+    const toast = await this.toastCtrl.create({
+      message: 'You need a space before you can create a quote.',
+      duration: 3000,
+      color: 'warning',
+    });
+    await toast.present();
   }
 }
