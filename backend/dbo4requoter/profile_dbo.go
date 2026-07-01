@@ -21,6 +21,8 @@ type ProfileDbo struct {
 	AssetID        string   `json:"assetID,omitempty" firestore:"assetID,omitempty"`
 	ContactIDs     []string `json:"contactIDs,omitempty" firestore:"contactIDs,omitempty"`
 	InsuranceDocID string   `json:"insuranceDocID,omitempty" firestore:"insuranceDocID,omitempty"`
+	// HappeningID is the recurring annual insurance-renewal Calendarius happening.
+	HappeningID string `json:"happeningID,omitempty" firestore:"happeningID,omitempty"`
 
 	// Orphan fields owned by no canonical module.
 	CoverStartDate string `json:"coverStartDate,omitempty" firestore:"coverStartDate,omitempty"`

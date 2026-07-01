@@ -8,6 +8,9 @@ import (
 	"github.com/sneat-co/assetus/backend/dto4assetus"
 	"github.com/sneat-co/assetus/backend/extras4assetus"
 	"github.com/sneat-co/assetus/backend/facade4assetus"
+	"github.com/sneat-co/calendarius/backend/dbo4calendarius"
+	"github.com/sneat-co/calendarius/backend/dto4calendarius"
+	"github.com/sneat-co/calendarius/backend/facade4calendarius"
 	"github.com/sneat-co/contactus-ext/backend/contactusmodels/briefs4contactus"
 	"github.com/sneat-co/contactus/backend/dal4contactus"
 	"github.com/sneat-co/contactus/backend/dto4contactus"
@@ -109,6 +112,40 @@ func Onboard(ctx facade.ContextWithUser, request dto4requoter.OnboardRequest) (r
 		response.InsuranceDocID = docResp.ID
 	}
 
+	// 4. Renewal happening — a RECURRING (yearly) Calendarius happening for the
+	//    annual insurance renewal, anchored on the policy's renewal date. This is
+	//    the calendar event; Assetus's expiring_documents query is a complementary
+	//    lookup, not a substitute for the recurring reminder.
+	if request.Insurance.RenewalDate != "" {
+		happReq := dto4calendarius.CreateHappeningRequest{
+			SpaceRequest: request.SpaceRequest,
+			Happening: &dbo4calendarius.HappeningBrief{
+				HappeningBase: dbo4calendarius.HappeningBase{
+					Type:   dbo4calendarius.HappeningTypeRecurring,
+					Status: dbo4calendarius.HappeningStatusActive,
+					Title:  "Insurance renewal",
+					Slots: map[string]*dbo4calendarius.HappeningSlot{
+						"s1": {
+							HappeningSlotTiming: dbo4calendarius.HappeningSlotTiming{
+								Timing: dbo4calendarius.Timing{
+									Start: dbo4calendarius.DateTime{Date: request.Insurance.RenewalDate, Time: "09:00"},
+									End:   dbo4calendarius.DateTime{Time: "09:30"},
+								},
+								Repeats: dbo4calendarius.RepeatPeriodYearly,
+							},
+						},
+					},
+				},
+			},
+		}
+		var happResp dto4calendarius.CreateHappeningResponse
+		if happResp, err = facade4calendarius.CreateHappening(ctx, happReq); err != nil {
+			response.FailedStep = "renewal"
+			return
+		}
+		response.HappeningID = happResp.ID
+	}
+
 	profileID := random.ID(9)
 	userID := ctx.User().GetUserID()
 	now := time.Now()
@@ -125,6 +162,7 @@ func Onboard(ctx facade.ContextWithUser, request dto4requoter.OnboardRequest) (r
 				AssetID:        response.AssetID,
 				ContactIDs:     response.ContactIDs,
 				InsuranceDocID: response.InsuranceDocID,
+				HappeningID:    response.HappeningID,
 				CoverStartDate: request.Insurance.RenewalDate,
 				AnnualMileage:  request.Car.AnnualMileage,
 				ClassOfUse:     request.Car.ClassOfUse,

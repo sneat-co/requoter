@@ -75,6 +75,7 @@ type OnboardResponse struct {
 	AssetID        string   `json:"assetID,omitempty"`
 	ContactIDs     []string `json:"contactIDs,omitempty"`
 	InsuranceDocID string   `json:"insuranceDocID,omitempty"`
+	HappeningID    string   `json:"happeningID,omitempty"`
 	ProfileID      string   `json:"profileID,omitempty"`
 	FailedStep     string   `json:"failedStep,omitempty"`
 }

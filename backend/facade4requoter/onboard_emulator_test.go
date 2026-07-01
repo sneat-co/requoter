@@ -76,6 +76,9 @@ func TestOnboard_AgainstFirestoreEmulator(t *testing.T) {
 	if resp.InsuranceDocID == "" {
 		t.Error("no insuranceDocID (insurance document not created)")
 	}
+	if resp.HappeningID == "" {
+		t.Error("no happeningID (recurring renewal happening not created)")
+	}
 
 	// Read the profile back from Firestore and assert it composes references to
 	// the canonical records the orchestration created in the real database.
@@ -92,8 +95,8 @@ func TestOnboard_AgainstFirestoreEmulator(t *testing.T) {
 	if profile.Data.InsuranceDocID != resp.InsuranceDocID {
 		t.Errorf("profile.InsuranceDocID = %q, want %q", profile.Data.InsuranceDocID, resp.InsuranceDocID)
 	}
-	t.Logf("ONBOARD OK (real Firestore): car=%s, insurance-doc=%s, %d contact(s)=%v, profile=%s",
-		resp.AssetID, resp.InsuranceDocID, len(resp.ContactIDs), resp.ContactIDs, resp.ProfileID)
+	t.Logf("ONBOARD OK (real Firestore): car=%s, insurance-doc=%s, renewal-happening=%s, %d contact(s)=%v, profile=%s",
+		resp.AssetID, resp.InsuranceDocID, resp.HappeningID, len(resp.ContactIDs), resp.ContactIDs, resp.ProfileID)
 }
 
 // seedSpace inserts a family space whose member is userID, satisfying the
