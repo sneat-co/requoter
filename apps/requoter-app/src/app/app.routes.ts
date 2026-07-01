@@ -1,10 +1,12 @@
 import { Route } from '@angular/router';
 import { AuthGuard } from '@angular/fire/auth-guard';
 import { redirectToLoginIfNotSignedIn } from '@sneat/auth-core';
+import { spaceHomeRedirectGuard } from '@sneat/space-services';
 
 export const appRoutes: Route[] = [
   {
-    // The signed-in home is the quotes dashboard: `/` redirects to /my/quotes.
+    // The signed-in home redirects to /my/quotes, which in turn redirects into
+    // the user's active-or-family space's requoter main page (see below).
     path: '',
     pathMatch: 'full',
     redirectTo: 'my/quotes',
@@ -33,11 +35,17 @@ export const appRoutes: Route[] = [
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'quotes' },
       {
+        // Quotes belong to a space. `/my/quotes` is a space-less entry that the
+        // shared spaceHomeRedirectGuard sends to the user's active-or-family
+        // space's requoter main page (/space/:type/:id/requoter). If the user has
+        // no family space yet, the guard falls through and the home page (spaces
+        // list) renders so they can create/pick one.
         path: 'quotes',
+        canActivate: [spaceHomeRedirectGuard('requoter')],
         data: { title: 'My quotes' },
         loadComponent: () =>
-          import('./my/quotes/requoter-quotes-page.component').then(
-            (m) => m.RequoterQuotesPageComponent,
+          import('./home/requoter-home-page.component').then(
+            (m) => m.RequoterHomePageComponent,
           ),
       },
       {

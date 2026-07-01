@@ -28,9 +28,21 @@ export const templateSpaceRoutes: Route[] = [
         outlet: 'menu',
       },
       {
+        // The requoter extension's main page is the quotes dashboard.
         path: '',
         pathMatch: 'full',
-        redirectTo: 'lists',
+        redirectTo: 'requoter',
+      },
+      {
+        // requoter main page: the quotes list + "Create a new quote" (which
+        // launches onboarding in THIS space). `/`, `/my`, `/my/quotes` redirect
+        // here for the user's active-or-family space (spaceHomeRedirectGuard).
+        path: 'requoter',
+        data: { title: 'My quotes' },
+        loadComponent: () =>
+          import('./quotes/requoter-quotes-page.component').then(
+            (m) => m.RequoterQuotesPageComponent,
+          ),
       },
       ...templateRoutes,
       // Single-form onboarding route with its own lazy, route-scoped vehicle-

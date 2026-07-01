@@ -19,11 +19,19 @@ describe('appRoutes', () => {
     expect(myDefault?.redirectTo).toBe('quotes');
   });
 
-  it('serves the quotes dashboard and profile under /my', () => {
+  it('redirects /my/quotes into a space via the space-home guard, with a fallback', () => {
     const my = appRoutes.find((r) => r.path === 'my');
     const quotes = my?.children?.find((r) => r.path === 'quotes');
-    const profile = my?.children?.find((r) => r.path === 'profile');
+    // Quotes belong to a space: /my/quotes is guarded by spaceHomeRedirectGuard,
+    // which redirects into the active-or-family space's requoter page. The
+    // loadComponent is only the fallback (spaces list) for users with no space.
+    expect(quotes?.canActivate?.length).toBeGreaterThan(0);
     expect(typeof quotes?.loadComponent).toBe('function');
+  });
+
+  it('serves the profile page under /my', () => {
+    const my = appRoutes.find((r) => r.path === 'my');
+    const profile = my?.children?.find((r) => r.path === 'profile');
     expect(typeof profile?.loadComponent).toBe('function');
   });
 
