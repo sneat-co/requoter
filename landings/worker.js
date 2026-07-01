@@ -16,6 +16,12 @@
 // for parity with the shared contract and easy future localization.
 const RESERVED_LOCALES = [];
 
+// NOTE on Firebase Auth: requoter pins authDomain = sneat.app (a Firebase
+// Hosting custom domain that serves the full /__/ OAuth namespace) and uses
+// popup sign-in, so no /__/auth/* traffic ever reaches requoter.app — this
+// Worker does NOT need to serve or proxy /__/. See apps/requoter-app
+// environment.ts for the full rationale.
+
 function isReservedPublicPath(pathname) {
   let p = pathname || '/';
   if (p.length > 1 && p.endsWith('/')) p = p.replace(/\/+$/, '') || '/';
