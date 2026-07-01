@@ -7,18 +7,27 @@ facades to create a quote-ready profile in one call. Implements the approved
 
 ## Status (2026-06-30)
 
-**Builds + `go vet` clean. Real-Firestore e2e PASSES** for car + drivers + profile.
+**Builds + `go vet` clean. Real-Firestore e2e PASSES end-to-end** —
+car + insurance-document + driver + profile all persisted to a live database.
 
 | Step | State |
 |---|---|
 | Module skeleton + `requoterext.Extension()` | ✅ done |
 | `POST /v0/requoter/onboard` handler + DTO | ✅ done |
-| Car → `facade4assetus.CreateAsset` | ✅ done, persists to Firestore |
+| Car → `facade4assetus.CreateAsset` (vehicle) | ✅ done, persists to Firestore |
+| **Insurance policy → `facade4assetus.CreateAsset`** (document, `extra.InsuredAssetID`→car) | ✅ done, persists to Firestore |
 | Drivers → `facade4contactus.CreateMember` | ✅ done, persists to Firestore |
 | Profile store (`dal4requoter`/`dbo4requoter`, FillLess composition) | ✅ done, persists + read back |
-| Renewal happening → `facade4calendarius.CreateHappening` | ⚠️ code correct; blocked by an upstream bug (below) |
-| Insurance **document** on the car (Assetus) | ⏳ pending the Assetus doc-add facade — the Assetus agent signals readiness via the **assetus repo README** |
-| Register `requoterext.Extension()` in `sneat-go-backend` | ⏳ pending (one-line add + go.mod `replace`/`require`) |
+| **Recurring renewal happening** → `facade4calendarius.CreateHappening` (Type=recurring, Repeats=yearly) | ✅ done, persists to Firestore |
+| Register `requoterext.Extension()` in `sneat-go-backend` | ⏳ pending (one-line add + go.mod `require`) |
+| Drop the local `replace … assetus` | ✅ done — now `require assetus/backend v0.2.0` (published) |
+| Drop the local `replace … sneat-core-modules` | ⏳ pending the `GenerateNewSpaceModuleItemKey` fix being published (see below) |
+
+The annual insurance renewal is a **recurring (yearly) Calendarius happening**
+anchored on the policy renewal date. Assetus's `expiring_documents` query is a
+complementary lookup, not a substitute. Creating any happening required fixing the
+`GenerateNewSpaceModuleItemKey` bug (below) — done on a local
+`sneat-core-modules` worktree, wired via the one remaining `replace`.
 
 ## Run the e2e
 
