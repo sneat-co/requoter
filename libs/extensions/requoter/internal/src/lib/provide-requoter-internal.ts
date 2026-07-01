@@ -1,10 +1,19 @@
 import { Provider } from '@angular/core';
-import { REQUOTER_SERVICE } from '@sneat/extension-requoter-contract';
-import { ListService } from './services';
+import {
+  REQUOTER_ONBOARD_SERVICE,
+  REQUOTER_SERVICE,
+} from '@sneat/extension-requoter-contract';
+import { ListService, RequoterOnboardService } from './services';
 
-// Registers the concrete ListService and binds it to the REQUOTER_SERVICE token so
-// consumers depend only on the IRequoterService contract. Wired in at app bootstrap
-// (consumers do not import this factory directly).
+// The single registration point for this extension's implementation lib: it binds
+// EVERY contract token to its concrete implementation so a consuming host wires all
+// of requoter's capabilities in one call. Consumers depend only on the contract
+// interfaces/tokens and never import this factory or the impl classes directly.
 export function provideRequoterInternal(): Provider[] {
-  return [ListService, { provide: REQUOTER_SERVICE, useExisting: ListService }];
+  return [
+    ListService,
+    { provide: REQUOTER_SERVICE, useExisting: ListService },
+    RequoterOnboardService,
+    { provide: REQUOTER_ONBOARD_SERVICE, useExisting: RequoterOnboardService },
+  ];
 }
