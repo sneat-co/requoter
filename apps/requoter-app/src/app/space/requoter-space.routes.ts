@@ -3,7 +3,10 @@ import {
   templateRoutes,
   RequoterSpaceMenuComponent,
 } from '@sneat/extension-requoter-shared';
-import { requoterProfileRoutes } from '@sneat/extension-requoter-internal';
+import {
+  requoterOnboardingRoutes,
+  requoterProfileRoutes,
+} from '@sneat/extension-requoter-internal';
 import { SpaceComponentBaseParams } from '@sneat/space-components';
 
 // Thin, requoter-only space shell. It provides SpaceComponentBaseParams (which
@@ -30,6 +33,9 @@ export const templateSpaceRoutes: Route[] = [
         redirectTo: 'lists',
       },
       ...templateRoutes,
+      // Single-form onboarding route with its own lazy, route-scoped vehicle-
+      // service providers (Assetus AssetService) for the Car step — not app root.
+      ...requoterOnboardingRoutes,
       // Profile-details route with its own lazy, route-scoped providers (Assetus
       // AssetService + the profile read service) — not app root. Mounted here as a
       // sibling under the space shell so the onboard success redirect to

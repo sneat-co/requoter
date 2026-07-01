@@ -11,7 +11,12 @@ import (
 
 // OnboardCar is the car section of the onboarding request.
 type OnboardCar struct {
-	Name          string `json:"name"`
+	Name string `json:"name"`
+	// AssetID references an Assetus car asset the frontend already created/selected
+	// (via the Car step). When set, Onboard REFERENCES this asset instead of
+	// creating a new car from the detail fields, and Name is optional. When empty,
+	// the car is created server-side and Name is required.
+	AssetID       string `json:"assetID,omitempty"`
 	Make          string `json:"make,omitempty"`
 	Model         string `json:"model,omitempty"`
 	Reg           string `json:"reg,omitempty"`
@@ -50,7 +55,9 @@ func (v OnboardRequest) Validate() error {
 	if err := v.SpaceRequest.Validate(); err != nil {
 		return err
 	}
-	if strings.TrimSpace(v.Car.Name) == "" {
+	// A car is identified either by an existing Assetus asset (car.assetID) or, when
+	// the backend must create it, by a name.
+	if strings.TrimSpace(v.Car.AssetID) == "" && strings.TrimSpace(v.Car.Name) == "" {
 		return validation.NewErrRequestIsMissingRequiredField("car.name")
 	}
 	for i, d := range v.Drivers {
