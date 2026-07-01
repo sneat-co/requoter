@@ -3,6 +3,7 @@ export * from './lib/services/requoter-core-services.module';
 export * from './lib/space-menu/requoter-space-menu.component';
 export * from './lib/blocks/car/car-form';
 export * from './lib/blocks/car/car-block.component';
+export * from './lib/pages/car-step/car-step.component';
 export * from './lib/blocks/drivers/drivers-list';
 export * from './lib/blocks/drivers/drivers-block.component';
 export * from './lib/pages/onboarding/build-onboard-request';
