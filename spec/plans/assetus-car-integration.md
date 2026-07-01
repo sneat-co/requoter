@@ -1,10 +1,10 @@
 ---
 format: https://specscore.md/plan-specification
-status: Approved
+status: Implemented
 ---
 # Plan: assetus car integration
 
-**Status:** Approved
+**Status:** Implemented
 **Source Feature:** assetus-car-integration
 **Date:** 2026-06-30
 **Owner:** alex
@@ -46,23 +46,25 @@ implementation to make it pass, then commit. Run a lib's suite with
 
 `assetToVehicleRef(asset)` in `libs/extensions/requoter/internal/src/lib/assetus/asset-to-vehicle-ref.ts` maps a live Assetus vehicle asset (`IAssetVehicleContext` from `@sneat/mod-assetus-core`) to the contract `IVehicleRef` — `assetId`, an `ownership` marker (possessed→owned, undisclosed→prospective), and a `displayCache` of make/model/reg/year only, never a forked copy. `asset-to-vehicle-ref.spec.ts` (5 tests) asserts the ref references the id, builds the cache, derives ownership, and tolerates a missing extra. It is consumed by the profile read/compose service behind `REQUOTER_PROFILE_SERVICE`.
 
-**Notes:** The remaining tasks (2–5: create owned/prospective via Assetus, select-without-duplicate, prospective-no-reminders, and the Car-step selection UI) are the write side and stay `planning` — the MVP onboarding creates the car server-side (`facade4requoter.Onboard`), so the frontend read primitive landed first to power the profile-details view.
+**Notes:** This read primitive landed first (it powers the profile-details view via `REQUOTER_PROFILE_SERVICE`); the write/select tasks (2, 3, 5) and eligibility (4) followed. The Car step is built standalone — the MVP onboarding still creates the car server-side (`facade4requoter.Onboard`), so wiring the Car step into onboarding (onboard references a pre-selected `assetId`) remains a tracked follow-up on the onboard contract.
 
 ### Task 2: Create owned/prospective car via Assetus
 
 **Verifies:** assetus-car-integration#ac:prospective-created-non-owned
 **Depends-On:** 1
-**Status:** planning
+**Status:** complete
 
-Add an `AssetusVehicleService` in `libs/extensions/requoter/internal/src/lib/services/assetus-vehicle.service.ts` whose `createVehicle({ ownership })` calls Assetus's create API and flags prospective cars non-owned, returning a ref via the Task 1 mapper. The colocated `assetus-vehicle.service.spec.ts` asserts a prospective create is flagged non-owned (never returned as owned) and that ReQuoter never writes the asset record directly; register the service in `provide-requoter-internal.ts`.
+`AssetusVehicleService` in `libs/extensions/requoter/internal/src/lib/services/assetus-vehicle.service.ts` — `createVehicle({ownership})` calls Assetus's `AssetService.createAsset` and flags a prospective car non-owned (`possession: 'undisclosed'`, `status: 'draft'`), returning an `IVehicleRef` via the Task 1 mapper (never returned as owned). `assetus-vehicle.service.spec.ts` (4 tests) asserts the encoding + that ReQuoter never writes the asset record directly. Bound behind `REQUOTER_VEHICLE_SERVICE` (contract token) by the route-scoped `provideRequoterVehicle()` (needs Assetus's AssetService, so not app-root).
+
+**Notes:** Prospective encoding (undisclosed/draft) mirrors the read mapper and is documented as swappable if the Assetus session defines a canonical marker. The created/updated audit fields are cast (server-set by the Assetus create endpoint). Wiring this into the onboarding flow (so onboard references a pre-selected `assetId` instead of creating the car server-side) is a separate follow-up on the onboard contract.
 
 ### Task 3: Select an existing Assetus asset without duplicating
 
 **Verifies:** assetus-car-integration#ac:owned-car-selected-from-existing
 **Depends-On:** 1
-**Status:** planning
+**Status:** complete
 
-Extend `AssetusVehicleService` (same `assetus-vehicle.service.ts`) with `selectVehicle(assetId)` that references an existing Space asset through Assetus and produces an `IVehicleRef` via the Task 1 mapper. Add specs in `assetus-vehicle.service.spec.ts` proving selecting an existing car yields a ref to that asset's id with no duplicate asset created.
+`AssetusVehicleService.selectVehicle(assetId)` references an existing space asset through `AssetService.watchAssetByID` and produces an `IVehicleRef` via the Task 1 mapper; `watchVehicles(space)` lists existing vehicles for the picker. The spec proves selecting yields a ref to that asset's id with **no create call** (no duplicate).
 
 ### Task 4: Suppress reminders/budgeting for prospective, enable on conversion
 
@@ -78,9 +80,11 @@ Eligibility logic in `libs/extensions/requoter/internal/src/lib/assetus/vehicle-
 
 **Verifies:** assetus-car-integration#ac:prospective-created-non-owned, assetus-car-integration#ac:owned-car-selected-from-existing
 **Depends-On:** 2, 3
-**Status:** planning
+**Status:** complete
 
-Add the Ionic Car-step component under `libs/extensions/requoter/shared/src/lib/pages/car-step/car-step.component.ts` (+ `.html`) offering the owned-vs-prospective choice and select-or-create, delegating to `AssetusVehicleService`. The colocated `car-step.component.spec.ts` asserts choosing "considering" routes to a non-owned create and picking an existing asset routes to `selectVehicle` with no duplicate; minimal impl to green; commit.
+`CarStepComponent` at `libs/extensions/requoter/shared/src/lib/pages/car-step/car-step.component.ts` offers the owned-vs-prospective choice and select-or-create, delegating to the `REQUOTER_VEHICLE_SERVICE` contract token (shared imports only the contract; the impl is provided route-scoped). `car-step.component.spec.ts` (5 tests) asserts choosing "considering" routes to a prospective create and picking an existing car routes to `selectVehicle` with no create.
+
+**Notes:** Built standalone (takes a `$space` input, emits the chosen `IVehicleRef`); it is NOT yet mounted into the onboarding flow — that integration (replacing the current name-only car-block + server-side creation with select/create-via-Assetus) is the tracked follow-up on the onboard contract.
 
 ## Open Questions
 
