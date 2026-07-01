@@ -3,6 +3,7 @@ import {
   IOnboardRequest,
   IOnboardResponse,
 } from '@sneat/extension-requoter-contract';
+import { buildProfileViewFromOnboard, IOnboardingNavState } from './build-profile-view';
 
 /** The single capability the submit path needs — implemented by the internal
  * `REQUOTER_ONBOARD_SERVICE`. Kept structural so the orchestrator is unit-tested
@@ -13,6 +14,9 @@ export interface IOnboardSubmitter {
 
 export interface IRedirectOptions {
   readonly replaceUrl: boolean;
+  /** Router navigation state — the freshly-built profile view for the details
+   * page to render immediately (see {@link IOnboardingNavState}). */
+  readonly state?: IOnboardingNavState;
 }
 
 export type Redirect = (
@@ -53,7 +57,10 @@ export async function submitOnboarding(
   try {
     const response = await firstValueFrom(service.onboard(request));
     const profileID = response.profileID ?? '';
-    await redirect(profileDetailsPath(profileID), { replaceUrl: true });
+    await redirect(profileDetailsPath(profileID), {
+      replaceUrl: true,
+      state: { profileView: buildProfileViewFromOnboard(request, response) },
+    });
     return { status: 'created', profileID, response };
   } catch (error) {
     return { status: 'error', error };
