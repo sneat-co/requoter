@@ -4,17 +4,10 @@ import { redirectToLoginIfNotSignedIn } from '@sneat/auth-core';
 
 export const appRoutes: Route[] = [
   {
-    // Authenticated landing: lists the user's spaces. Unauthenticated visitors
-    // are redirected to /login by the auth guard. Replaces the previous
-    // redirectTo:'login', which bounced signed-in users back to the login page.
+    // The signed-in home is the quotes dashboard: `/` redirects to /my/quotes.
     path: '',
     pathMatch: 'full',
-    loadComponent: () =>
-      import('./home/requoter-home-page.component').then(
-        (m) => m.RequoterHomePageComponent,
-      ),
-    canActivate: [AuthGuard],
-    data: { authGuardPipe: () => redirectToLoginIfNotSignedIn },
+    redirectTo: 'my/quotes',
   },
   {
     // Space-scoped routes host the template pages, mirroring sneat-app's
@@ -31,14 +24,30 @@ export const appRoutes: Route[] = [
     redirectTo: 'login',
   },
   {
-    // User profile (linked auth accounts, country). Linked from the side menu's
-    // sneat-auth-menu-item "signed in as" row. Guarded like the home page.
+    // Personal area, guarded. The side menu's sneat-auth-menu-item "signed in as"
+    // row links to /my, which lands on the quotes dashboard; the user profile
+    // (linked auth accounts, country) moves to /my/profile.
     path: 'my',
-    loadComponent: () =>
-      import('./my/my-profile-page.component').then(
-        (m) => m.MyProfilePageComponent,
-      ),
     canActivate: [AuthGuard],
-    data: { title: 'My profile', authGuardPipe: () => redirectToLoginIfNotSignedIn },
+    data: { authGuardPipe: () => redirectToLoginIfNotSignedIn },
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'quotes' },
+      {
+        path: 'quotes',
+        data: { title: 'My quotes' },
+        loadComponent: () =>
+          import('./my/quotes/requoter-quotes-page.component').then(
+            (m) => m.RequoterQuotesPageComponent,
+          ),
+      },
+      {
+        path: 'profile',
+        data: { title: 'My profile' },
+        loadComponent: () =>
+          import('./my/my-profile-page.component').then(
+            (m) => m.MyProfilePageComponent,
+          ),
+      },
+    ],
   },
 ];
