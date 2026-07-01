@@ -68,9 +68,11 @@ Extend `AssetusVehicleService` (same `assetus-vehicle.service.ts`) with `selectV
 
 **Verifies:** assetus-car-integration#ac:prospective-no-reminders-until-converted
 **Depends-On:** 1
-**Status:** planning
+**Status:** complete
 
-Add eligibility logic in `libs/extensions/requoter/internal/src/lib/services/vehicle-eligibility.service.ts` exposing `isReminderEligible(ref)` (false while prospective, excluded from Surpriseless commitments) and `convertToOwned(ref)` (Assetus "purchased" lifecycle, flips ownership). The colocated `vehicle-eligibility.service.spec.ts` asserts no reminders fire for a prospective ref and that the same car becomes reminder-eligible after conversion to owned.
+Eligibility logic in `libs/extensions/requoter/internal/src/lib/assetus/vehicle-eligibility.ts` (pure functions, not an Angular service): `isReminderEligible(ref)` and `isCommitmentForSurpriseless(ref)` are both false while prospective; `convertToOwned(ref)` flips ownership (returning a new ref) so the same car becomes reminder-eligible. `vehicle-eligibility.spec.ts` (4 tests) asserts no reminders/commitment for a prospective ref and eligibility after conversion.
+
+**Notes:** Implemented as pure functions over `IVehicleRef` (testable, DI-free) rather than a service class — the Assetus "purchased" lifecycle write that persists the conversion belongs with the vehicle write service (Task 2/3).
 
 ### Task 5: Car step owned/prospective selection UI
 
