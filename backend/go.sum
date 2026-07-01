@@ -63,6 +63,8 @@ github.com/planetscale/vtprotobuf v0.6.1-0.20240319094008-0393e58bdf10 h1:GFCKgm
 github.com/planetscale/vtprotobuf v0.6.1-0.20240319094008-0393e58bdf10/go.mod h1:t/avpk3KcrXxUnYOhZhMXJlSEyie6gQbtLq5NM3loB8=
 github.com/pmezard/go-difflib v1.0.0 h1:4DBwDE0NGyQoBHbLQYPwSUPoCMWR5BEzIk/f1lZbAQM=
 github.com/pmezard/go-difflib v1.0.0/go.mod h1:iKH77koFhYxTK1pcRnkKkqfTogsbg7gZNVY4sRDYZ/4=
+github.com/sneat-co/assetus/backend v0.2.0 h1:6ENzO24/JghB5oL0ndzVzu8W1xy91fkXiAeMDXOhuzA=
+github.com/sneat-co/assetus/backend v0.2.0/go.mod h1:lInMOLtHtWJV/Alux+Bb7p9hAKek45Z6X5y2nuCAQoc=
 github.com/sneat-co/calendarius/backend v0.2.1 h1:kr2oTIOWMaQEXAG+LcUn3r2BHLsWdzlugYte6XA38Hk=
 github.com/sneat-co/calendarius/backend v0.2.1/go.mod h1:Il5uMgM3a1lSzfSVYre//KU5ssyRAl+H1aVCx7QYnSU=
 github.com/sneat-co/contactus-ext/backend v0.1.0 h1:b5C8+gxOoyxAzEilMZaQ/LXTtgdyqpC/VN5CV64Gc3w=

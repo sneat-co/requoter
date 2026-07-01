@@ -18,15 +18,16 @@ car + insurance-document + driver + profile all persisted to a live database.
 | **Insurance policy → `facade4assetus.CreateAsset`** (document, `extra.InsuredAssetID`→car) | ✅ done, persists to Firestore |
 | Drivers → `facade4contactus.CreateMember` | ✅ done, persists to Firestore |
 | Profile store (`dal4requoter`/`dbo4requoter`, FillLess composition) | ✅ done, persists + read back |
-| Renewal reminder | ✅ via the insurance document's `expiresOn` + Assetus `GET /v0/assetus/expiring_documents` (no Calendarius happening) |
-| Register `requoterext.Extension()` in `sneat-go-backend` | ⏳ pending (one-line add + go.mod `replace`/`require`) |
-| Drop the local `replace … => ../../assetus/backend` | ⏳ pending Assetus publishing the document types (post-`v0.1.0`) |
+| **Recurring renewal happening** → `facade4calendarius.CreateHappening` (Type=recurring, Repeats=yearly) | ✅ done, persists to Firestore |
+| Register `requoterext.Extension()` in `sneat-go-backend` | ⏳ pending (one-line add + go.mod `require`) |
+| Drop the local `replace … assetus` | ✅ done — now `require assetus/backend v0.2.0` (published) |
+| Drop the local `replace … sneat-core-modules` | ⏳ pending the `GenerateNewSpaceModuleItemKey` fix being published (see below) |
 
-The Calendarius **renewal happening was retired**: the Assetus integration
-contract makes the policy document's `expiresOn` (+ the `expiring_documents`
-read API) the renewal mechanism, which is simpler and also avoids the
-`GenerateNewSpaceModuleItemKey` emulator bug. Re-add a happening only if a
-calendar entry is wanted in addition (then the upstream fix below is needed).
+The annual insurance renewal is a **recurring (yearly) Calendarius happening**
+anchored on the policy renewal date. Assetus's `expiring_documents` query is a
+complementary lookup, not a substitute. Creating any happening required fixing the
+`GenerateNewSpaceModuleItemKey` bug (below) — done on a local
+`sneat-core-modules` worktree, wired via the one remaining `replace`.
 
 ## Run the e2e
 
