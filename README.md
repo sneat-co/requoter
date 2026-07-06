@@ -4,17 +4,17 @@ ReQuoter — one reusable, privacy-first profile to request fresh insurance quot
 from many providers with almost no re-typing. A **Sneat frontend extension** (Nx
 workspace, Angular + Ionic) on the standard Sneat app shell (auth, spaces, UI),
 hosted at [requoter.app](https://requoter.app). ReQuoter is the **car-insurance
-vertical of [FillLess](https://github.com/sneat-co/fillless)**.
+vertical of [Formius](https://github.com/sneat-co/formius)**.
 
 It is the frontend counterpart to [`sneat-mod-template`](https://github.com/sneat-co/sneat-mod-template)
 (which scaffolds the Go module/backend).
 
 ## Dependencies
 
-ReQuoter is built on top of **FillLess**, and through it on the Sneat platform,
+ReQuoter is built on top of **Formius**, and through it on the Sneat platform,
 user-owned storage, and the DALgo data layer:
 
-- **[FillLess](https://github.com/sneat-co/fillless)** — the reusable
+- **[Formius](https://github.com/sneat-co/formius)** — the reusable
   personal-profile layer; ReQuoter requests a *consented view* of the user's
   profile (drivers, vehicle, address) instead of re-collecting it.
   - **Sneat.co platform** — auth/identity, spaces (`spaceus`), and the canonical

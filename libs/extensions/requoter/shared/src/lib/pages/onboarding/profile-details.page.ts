@@ -19,7 +19,7 @@ import { IOnboardingNavState } from './build-profile-view';
  * Profile-details page — the exit screen onboarding redirects to after a
  * successful submit (`profile/:profileID`), so the create flow never dead-ends.
  *
- * Data source (per the profile-store decision — thin FillLess composition, no GET
+ * Data source (per the profile-store decision — thin Formius composition, no GET
  * endpoint): the freshly-created profile arrives as router navigation state and
  * renders immediately; on a cold load the view is composed by reading the stored
  * profile + its referenced Assetus car/insurance and Contactus drivers directly

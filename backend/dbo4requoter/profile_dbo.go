@@ -7,7 +7,7 @@ import (
 // ProfilesCollection is the Firestore collection name for requoter profiles.
 const ProfilesCollection = "profiles"
 
-// ProfileDbo is the ReQuoter/FillLess profile: a thin composition that REFERENCES
+// ProfileDbo is the ReQuoter/Formius profile: a thin composition that REFERENCES
 // the canonical records (asset, contacts, renewal happening) and owns only the
 // orphan cover/usage fields. It duplicates no canonical-module data. The insurance
 // document is carried by the referenced Assetus asset (not a separate field here).
