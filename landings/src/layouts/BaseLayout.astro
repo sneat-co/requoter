@@ -3,6 +3,7 @@ import "../styles/tokens.css";
 import "../styles/global.css";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
+import GoogleAnalytics from "../components/GoogleAnalytics.astro";
 
 interface Props {
   title?: string;
@@ -55,6 +56,8 @@ const siteName = "ReQuoter";
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={imageUrl} />
+
+    <GoogleAnalytics id="G-6C7ZLR3W5B" privacyHref="/privacy/" />
   </head>
   <body>
     <a class="visually-hidden" href="#main">Skip to content</a>
