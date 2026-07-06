@@ -17,7 +17,7 @@ car + insurance-document + driver + profile all persisted to a live database.
 | Car → `facade4assetus.CreateAsset` (vehicle) | ✅ done, persists to Firestore |
 | **Insurance policy → `facade4assetus.CreateAsset`** (document, `extra.InsuredAssetID`→car) | ✅ done, persists to Firestore |
 | Drivers → `facade4contactus.CreateMember` | ✅ done, persists to Firestore |
-| Profile store (`dal4requoter`/`dbo4requoter`, FillLess composition) | ✅ done, persists + read back |
+| Profile store (`dal4requoter`/`dbo4requoter`, Formius composition) | ✅ done, persists + read back |
 | **Recurring renewal happening** → `facade4calendarius.CreateHappening` (Type=recurring, Repeats=yearly) | ✅ done, persists to Firestore |
 | Register `requoterext.Extension()` in `sneat-go-backend` | ⏳ pending (one-line add + go.mod `require`) |
 | Drop the local `replace … assetus` | ✅ done — now `require assetus/backend v0.2.0` (published) |

@@ -38,7 +38,7 @@ import (
 //     ReQuoter integration contract. The document's expiresOn + Assetus's
 //     expiring_documents read API is the renewal-reminder mechanism, so no
 //     separate Calendarius happening is created in the MVP.
-//   - profile   -> dal4requoter, the FillLess composition referencing the above.
+//   - profile   -> dal4requoter, the Formius composition referencing the above.
 func Onboard(ctx facade.ContextWithUser, request dto4requoter.OnboardRequest) (response dto4requoter.OnboardResponse, err error) {
 	if err = request.Validate(); err != nil {
 		return

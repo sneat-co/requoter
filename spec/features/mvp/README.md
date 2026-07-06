@@ -11,24 +11,24 @@ status: Approved
 
 ## Summary
 
-End-to-end MVP that integrates three Sneat base blocks through ReQuoter onboarding: FillLess (DRY — one reusable profile), OpenVaultDB (users own their data, no lock-in), and per-space multi-storage-engine support via the one sneat.app store (DALGO). At onboarding the user chooses where the space's data lives — Sneat cloud (default) or their own OpenVaultDB — and every record the flow creates (car as an Assetus asset, drivers/family as contactus people, the current insurance contract as an Assetus insurance document with a linked Calendarius renewal happening, and the FillLess/ReQuoter profile) is written to and read from the chosen store identically. Sneat connects as one OpenVaultDB application with one grant per space. Realizes the approved sneat-co/backstage idea filless-openvaultdb. Delivered in **two phases**: **Phase 1** ships the FillLess DRY flow end-to-end on the existing Sneat **Firestore** cloud store (no storage choice yet); **Phase 2** enables the user-owned **OpenVaultDB** option behind the same store seam. See **Delivery phases** in `## Behavior`.
+End-to-end MVP that integrates three Sneat base blocks through ReQuoter onboarding: Formius (DRY — one reusable profile), OpenVaultDB (users own their data, no lock-in), and per-space multi-storage-engine support via the one sneat.app store (DALGO). At onboarding the user chooses where the space's data lives — Sneat cloud (default) or their own OpenVaultDB — and every record the flow creates (car as an Assetus asset, drivers/family as contactus people, the current insurance contract as an Assetus insurance document with a linked Calendarius renewal happening, and the Formius/ReQuoter profile) is written to and read from the chosen store identically. Sneat connects as one OpenVaultDB application with one grant per space. Realizes the approved sneat-co/backstage idea formius-openvaultdb. Delivered in **two phases**: **Phase 1** ships the Formius DRY flow end-to-end on the existing Sneat **Firestore** cloud store (no storage choice yet); **Phase 2** enables the user-owned **OpenVaultDB** option behind the same store seam. See **Delivery phases** in `## Behavior`.
 
 ## Problem
 
-ReQuoter's three foundational bets only pay off **together**: FillLess's DRY principle (enter your details once), OpenVaultDB's promise that you own your data with no lock-in, and the platform's ability to keep a whole space's data in whichever storage engine the user trusts. Specified in isolation, each is just a capability — a user never actually experiences *"I entered my details once, into storage I own, and ReQuoter used them."* This Feature is the **end-to-end slice** that makes the three real on one concrete flow — ReQuoter onboarding — so the *integration* (not just the parts) is demonstrated, testable, and shippable. It realizes the approved sneat-co/backstage idea **filless-openvaultdb** (User-Owned Space Storage) and weaves together the existing requoter Features it depends on ([`onboarding-wizard-flow`](../onboarding-wizard-flow/README.md), [`profile-data-model`](../profile-data-model/README.md), [`assetus-car-integration`](../assetus-car-integration/README.md), [`driver-block`](../driver-block/README.md), [`profile-autofill-review`](../profile-autofill-review/README.md)) plus the broader ideas [[ai-form-autofill]] and [[profile-onboarding-wizard]].
+ReQuoter's three foundational bets only pay off **together**: Formius's DRY principle (enter your details once), OpenVaultDB's promise that you own your data with no lock-in, and the platform's ability to keep a whole space's data in whichever storage engine the user trusts. Specified in isolation, each is just a capability — a user never actually experiences *"I entered my details once, into storage I own, and ReQuoter used them."* This Feature is the **end-to-end slice** that makes the three real on one concrete flow — ReQuoter onboarding — so the *integration* (not just the parts) is demonstrated, testable, and shippable. It realizes the approved sneat-co/backstage idea **formius-openvaultdb** (User-Owned Space Storage) and weaves together the existing requoter Features it depends on ([`onboarding-wizard-flow`](../onboarding-wizard-flow/README.md), [`profile-data-model`](../profile-data-model/README.md), [`assetus-car-integration`](../assetus-car-integration/README.md), [`driver-block`](../driver-block/README.md), [`profile-autofill-review`](../profile-autofill-review/README.md)) plus the broader ideas [[ai-form-autofill]] and [[profile-onboarding-wizard]].
 
 ## Behavior
 
-The end-to-end flow is: choose a storage engine for the space (once) → every module persists through the one sneat.app store backed by that engine → onboarding creates the space's records in it → ReQuoter reads them back identically and reuses the FillLess profile without re-asking.
+The end-to-end flow is: choose a storage engine for the space (once) → every module persists through the one sneat.app store backed by that engine → onboarding creates the space's records in it → ReQuoter reads them back identically and reuses the Formius profile without re-asking.
 
 ### Delivery phases
 
 This MVP ships in **two phases**. Both are end-to-end and independently shippable; the storage seam is built in Phase 1 so Phase 2 is **additive, not a rewrite**.
 
-- **Phase 1 — Sneat cloud (Firestore), DRY end-to-end.** Every module persists through the one sneat.app store / DALGO seam against the existing Sneat **Firestore** engine — the same store all modules use today. Onboarding creates the space's records (the `Assetus` car, `contactus` people, the `Calendarius` insurance event, and the FillLess/ReQuoter profile), ReQuoter reads them back, and the consented FillLess view delivers the DRY "enter once, reuse" payoff. There is **no storage choice yet** — the space is always cloud-backed. Realizes REQs `cloud-default`, `store-engine-abstraction`, `onboarding-records-to-selected-store`, `dry-profile-reuse`, `reuse-existing-space-records`, `ux-standards-compliance`.
+- **Phase 1 — Sneat cloud (Firestore), DRY end-to-end.** Every module persists through the one sneat.app store / DALGO seam against the existing Sneat **Firestore** engine — the same store all modules use today. Onboarding creates the space's records (the `Assetus` car, `contactus` people, the `Calendarius` insurance event, and the Formius/ReQuoter profile), ReQuoter reads them back, and the consented Formius view delivers the DRY "enter once, reuse" payoff. There is **no storage choice yet** — the space is always cloud-backed. Realizes REQs `cloud-default`, `store-engine-abstraction`, `onboarding-records-to-selected-store`, `dry-profile-reuse`, `reuse-existing-space-records`, `ux-standards-compliance`.
 - **Phase 2 — Enable OpenVaultDB (user-owned storage).** Adds the user-facing storage choice and a **minimal InGitDB-backed OpenVaultDB engine** behind the same store seam, so a space can live in the user's own vault. Sneat connects as one OpenVaultDB application with one Connect grant per space, and read behavior is identical to cloud. Realizes REQs `choose-storage-engine`, `single-grant-per-space`, `read-parity-across-engines`, and extends `onboarding-records-to-selected-store` to the OpenVaultDB store.
 
-Each REQ below is tagged **[P1]** or **[P2]**. Phase 1 proves the FillLess DRY integration *on the storage seam* without OpenVaultDB; Phase 2 lights up user-owned storage *on that same seam*. This restores the cloud-first / OpenVaultDB-fast-follow sequencing from the backstage idea `filless-openvaultdb` (superseding the earlier "OpenVaultDB delivered inside a single MVP" scope note) — the seam built and exercised in Phase 1 is what keeps Phase 2 honest and small.
+Each REQ below is tagged **[P1]** or **[P2]**. Phase 1 proves the Formius DRY integration *on the storage seam* without OpenVaultDB; Phase 2 lights up user-owned storage *on that same seam*. This restores the cloud-first / OpenVaultDB-fast-follow sequencing from the backstage idea `formius-openvaultdb` (superseding the earlier "OpenVaultDB delivered inside a single MVP" scope note) — the seam built and exercised in Phase 1 is what keeps Phase 2 honest and small.
 
 ### Storage-engine choice is made once, per space
 
@@ -44,7 +44,7 @@ Each REQ below is tagged **[P1]** or **[P2]**. Phase 1 proves the FillLess DRY i
 
 #### REQ: store-engine-abstraction
 
-**[P1]** Every module that participates in the flow (`Assetus`, `contactus`, `Calendarius`, FillLess, ReQuoter) MUST read and write through the one **sneat.app store** (DALGO underneath). The space's selected engine backs all of them, and no module MUST contain an engine-specific (Firestore-vs-OpenVaultDB) code path — the engine is a property of the space, transparent to modules.
+**[P1]** Every module that participates in the flow (`Assetus`, `contactus`, `Calendarius`, Formius, ReQuoter) MUST read and write through the one **sneat.app store** (DALGO underneath). The space's selected engine backs all of them, and no module MUST contain an engine-specific (Firestore-vs-OpenVaultDB) code path — the engine is a property of the space, transparent to modules.
 
 #### REQ: single-grant-per-space
 
@@ -59,7 +59,7 @@ Onboarding writes through each canonical module's **own backend facade**, never 
 | Car | `Assetus` | `CreateAsset` (+ `AddVehicleRecord` for the vehicle detail) |
 | Driver / family person | `contactus` | `CreateContact` / `CreateMember` |
 | Current insurance contract (Assetus doc + renewal) | `Assetus` + `Calendarius` | Assetus document-add + `CreateHappening` |
-| FillLess / ReQuoter profile | FillLess | FillLess profile write; consented view for reads |
+| Formius / ReQuoter profile | Formius | Formius profile write; consented view for reads |
 
 Each module owns its endpoint path and internal persistence; ReQuoter depends only on these facade entry points and the module's DTO contract. The insurance contract is modelled as an **Assetus insurance document** on the car (reusing Assetus's `standardDocTypesByID.insurance` / `IAssetDocumentExtra`) **with a linked `Calendarius` renewal happening** created via `CreateHappening` for the policy renewal date.
 
@@ -67,17 +67,17 @@ Each module owns its endpoint path and internal persistence; ReQuoter depends on
 
 #### REQ: onboarding-records-to-selected-store
 
-**[P1; extended in P2]** Completing ReQuoter onboarding MUST create, in the **selected** store: the **car** as an `Assetus` asset, the **drivers/family** as `contactus` people, the **current insurance contract** as an **Assetus insurance document on the car** with a **linked `Calendarius` renewal happening**, and the **FillLess/ReQuoter profile**. Each record MUST be created through its owning module's **backend facade** per the *Integration points* table (`facade4assetus.CreateAsset`/`AddVehicleRecord` + the Assetus document-add facade, `facade4contactus.CreateContact`/`CreateMember`, `facade4calendarius.CreateHappening`) — never a ReQuoter-local fallback record. Each module's own endpoint and persistence path remain that module's concern. None of these records MUST be written to any store other than the space's selected one.
+**[P1; extended in P2]** Completing ReQuoter onboarding MUST create, in the **selected** store: the **car** as an `Assetus` asset, the **drivers/family** as `contactus` people, the **current insurance contract** as an **Assetus insurance document on the car** with a **linked `Calendarius` renewal happening**, and the **Formius/ReQuoter profile**. Each record MUST be created through its owning module's **backend facade** per the *Integration points* table (`facade4assetus.CreateAsset`/`AddVehicleRecord` + the Assetus document-add facade, `facade4contactus.CreateContact`/`CreateMember`, `facade4calendarius.CreateHappening`) — never a ReQuoter-local fallback record. Each module's own endpoint and persistence path remain that module's concern. None of these records MUST be written to any store other than the space's selected one.
 
 #### REQ: read-parity-across-engines
 
 **[P2]** Reading those records back to drive the provider quote handoff MUST produce **identical** results regardless of the selected engine. ReQuoter behavior MUST NOT depend on which engine backs the space.
 
-### DRY: enter once, reuse (FillLess)
+### DRY: enter once, reuse (Formius)
 
 #### REQ: dry-profile-reuse
 
-**[P1]** ReQuoter MUST obtain drivers, vehicle and address from the **consented FillLess view** rather than re-collecting them. Data entered once during onboarding MUST NOT be re-requested from the user to prepare a provider handoff.
+**[P1]** ReQuoter MUST obtain drivers, vehicle and address from the **consented Formius view** rather than re-collecting them. Data entered once during onboarding MUST NOT be re-requested from the user to prepare a provider handoff.
 
 #### REQ: reuse-existing-space-records
 
@@ -127,7 +127,7 @@ And onboarding completes without the storage choice ever blocking it
 **[P1]** (E = Firestore cloud in Phase 1; any engine in Phase 2)
 Scenario: Engine-agnostic persistence
 Given a space whose storage engine is set to E
-When `Assetus`, `contactus`, `Calendarius`, FillLess or ReQuoter reads or writes a record
+When `Assetus`, `contactus`, `Calendarius`, Formius or ReQuoter reads or writes a record
 Then the operation goes through the sneat.app store against engine E
 And no module executes an engine-specific (Firestore-vs-OpenVaultDB) code path
 
@@ -146,7 +146,7 @@ And every module operates within that one grant, with no additional per-module g
 Scenario: Onboarding writes only to the chosen store
 Given a user selected storage engine E and completes onboarding
 When the flow finishes
-Then a car `Assetus` asset with its insurance document, the driver/family `contactus` people, a linked `Calendarius` renewal happening, and the FillLess/ReQuoter profile all exist in store E
+Then a car `Assetus` asset with its insurance document, the driver/family `contactus` people, a linked `Calendarius` renewal happening, and the Formius/ReQuoter profile all exist in store E
 And none of those records exist in any other store
 
 ### AC: read-parity-across-engines
@@ -163,7 +163,7 @@ Then the prepared handoff data is identical in both cases
 Scenario: No re-typing for the provider handoff
 Given a completed profile in the space
 When ReQuoter prepares a provider handoff
-Then it reads drivers, vehicle and address from the consented FillLess view
+Then it reads drivers, vehicle and address from the consented Formius view
 And the user is not asked to re-enter any of them
 
 ### AC: ux-follows-sneat-standards
@@ -182,7 +182,7 @@ And each step has a defined entry and exit per `flows.md` (no orphaned screen)
 Scenario: Brand-new Sneat user completes onboarding end-to-end
 Given a brand-new user with no Sneat space, run against the sneat-go backend on Firebase Auth + Firestore emulators
 When they sign up, a family space is created, and they complete ReQuoter onboarding
-Then a new `Assetus` car with its insurance document, `contactus` people, a linked `Calendarius` renewal happening, and the FillLess/ReQuoter profile are created via the module facades
+Then a new `Assetus` car with its insurance document, `contactus` people, a linked `Calendarius` renewal happening, and the Formius/ReQuoter profile are created via the module facades
 And all records exist in the space's selected store (Firestore emulator in Phase 1)
 
 ### AC: e2e-existing-user-reuses-space-data

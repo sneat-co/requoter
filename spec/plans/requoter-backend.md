@@ -20,7 +20,7 @@ request DTOs `dto4assetus.CreateAssetRequest`/`AddVehicleRecordRequest`,
 document + a linked `Calendarius` renewal happening, calling
 `facade4assetus.CreateAsset`/`AddVehicleRecord`,
 `facade4contactus.CreateContact`/`CreateMember`, and the insurance facade. It adds
-only a thin `dal4requoter`/`dbo4requoter` profile store (FillLess composition). The
+only a thin `dal4requoter`/`dbo4requoter` profile store (Formius composition). The
 module mirrors the `assetus` backend layout and registers via `requoterext.Extension()`.
 
 ## Approach
@@ -60,7 +60,7 @@ Add `dto4requoter` (the onboarding request/response — **reusing/embedding** `d
 
 Implement `facade4requoter.Onboard` calling, sequentially under one authenticated/space-scoped context: `facade4assetus.CreateAsset` (+ `AddVehicleRecord`) for the car; `facade4contactus.CreateContact`/`CreateMember` for the drivers/family; the **insurance contract as an Assetus insurance document** on the car asset (reusing `standardDocTypesByID.insurance` / `IAssetDocumentExtra` via the Assetus document-add facade) **with a linked `Calendarius` renewal happening** via `facade4calendarius.CreateHappening`. The Assetus document-add facade is being stabilized in the parallel Assetus session — wire the document step against it once available; the car/drivers/renewal-happening steps do not block on it. Assert records land under each module's `/spaces/{spaceID}/ext/<module>/...` with no requoter-local duplicate.
 
-### Task 4: Profile store (FillLess composition)
+### Task 4: Profile store (Formius composition)
 
 **Verifies:** requoter-backend#ac:profile-persisted-as-composition
 **Depends-On:** 3

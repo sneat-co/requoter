@@ -93,13 +93,13 @@ registered into the running server (either the `standard_extensions` list or the
 `sneatmain` extras), so `/v0/requoter/*` is served and the extension's CORS
 known-hosts are applied. Unauthenticated requests MUST be rejected.
 
-### Profile persistence (FillLess approach)
+### Profile persistence (Formius approach)
 
 #### REQ: profile-store
 
-Onboarding MUST persist a ReQuoter/FillLess **profile** under
+Onboarding MUST persist a ReQuoter/Formius **profile** under
 `/spaces/{spaceID}/ext/requoter/profiles/{profileID}` via dalgo
-(`dal4requoter`/`dbo4requoter`), following the **FillLess approach**: the profile
+(`dal4requoter`/`dbo4requoter`), following the **Formius approach**: the profile
 is a **thin composition**, not a fork. It holds **references** to the canonical
 records it created (`assetId` — which carries the insurance document, the
 driver/family `contactId`s, and the renewal `happeningId`) plus only the
@@ -150,7 +150,7 @@ Then it is rejected as unauthenticated; and an authenticated member request is r
 ## Open Questions
 
 None at this time. *(Resolved: the profile is persisted by requoter under
-`/spaces/{spaceID}/ext/requoter/...` using the FillLess composition approach — see
+`/spaces/{spaceID}/ext/requoter/...` using the Formius composition approach — see
 REQ:profile-store. Option (a) of the original fork.)*
 
 ## Rehearse Integration
