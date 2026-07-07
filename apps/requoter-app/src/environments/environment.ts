@@ -33,6 +33,11 @@ export const requoterAppEnvironmentConfig: IEnvironmentConfig =
       messagingSenderId: '588648831063',
       measurementId: 'G-TYBDTV738R',
     },
+    // GA4 for requoter.app — the app reports to requoter.app's OWN per-domain
+    // property/stream (every hit tagged surface=app), independent of the shared
+    // sneat.app authDomain used for cross-origin sign-in. Sends via gtag through
+    // the shared analytics fan-out (see provideSneatAnalytics).
+    googleAnalytics: { measurementId: 'G-6C7ZLR3W5B' },
     // Popup sign-in — REQUIRED because authDomain (sneat.app) differs from the
     // app origin (requoter.app). signInWithRedirect finalizes the credential on
     // the authDomain and relies on reading it back across origins on return;
