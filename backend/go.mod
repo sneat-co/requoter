@@ -4,16 +4,16 @@ go 1.26
 
 require (
 	cloud.google.com/go/firestore v1.22.0
-	github.com/dal-go/dalgo v0.62.8
+	github.com/dal-go/dalgo v0.62.9
 	github.com/dal-go/dalgo2firestore v0.8.7
 	github.com/sneat-co/assetus/backend v0.2.0
 	github.com/sneat-co/calendarius/backend v0.2.1
-	github.com/sneat-co/contactus-ext/backend v0.1.0
-	github.com/sneat-co/contactus/backend v0.1.2
-	github.com/sneat-co/sneat-core-modules v0.39.2
-	github.com/sneat-co/sneat-go-core v0.56.0
+	github.com/sneat-co/contactus/backend v0.1.3
+	github.com/sneat-co/ext-contactus/backend v0.1.2
+	github.com/sneat-co/sneat-core-modules v0.45.2
+	github.com/sneat-co/sneat-go-core v0.58.6
 	github.com/strongo/random v0.0.1
-	github.com/strongo/strongoapp v0.31.39
+	github.com/strongo/strongoapp v0.31.41
 	github.com/strongo/validation v0.0.9
 )
 
@@ -23,7 +23,7 @@ require (
 	cloud.google.com/go/auth/oauth2adapt v0.2.8 // indirect
 	cloud.google.com/go/compute/metadata v0.9.0 // indirect
 	cloud.google.com/go/longrunning v0.9.0 // indirect
-	github.com/RoaringBitmap/roaring/v2 v2.18.2 // indirect
+	github.com/RoaringBitmap/roaring/v2 v2.19.0 // indirect
 	github.com/alexsergivan/transliterator v1.0.1 // indirect
 	github.com/bits-and-blooms/bitset v1.24.4 // indirect
 	github.com/bots-go-framework/bots-fw-store v0.10.5 // indirect
