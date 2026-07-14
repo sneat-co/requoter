@@ -15,14 +15,11 @@
     "skipDefaultLibCheck": true,
     "baseUrl": ".",
     "paths": {
-      "@sneat/extension-requoter-contract": [
-        "./libs/extensions/requoter/contract/src/index.ts"
+      "@sneat/extension-requoter-ui": [
+        "./libs/extensions/requoter/ui/src/index.ts"
       ],
-      "@sneat/extension-requoter-shared": [
-        "./libs/extensions/requoter/shared/src/index.ts"
-      ],
-      "@sneat/extension-requoter-internal": [
-        "./libs/extensions/requoter/internal/src/index.ts"
+      "@sneat/extension-requoter": [
+        "./libs/extensions/requoter/runtime/src/index.ts"
       ]
     }
   },

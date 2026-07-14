@@ -5,8 +5,8 @@
   "prefix": "requoter",
   "sourceRoot": "apps/requoter-app/src",
   "tags": [
-    "type:app",
-    "scope:requoter"
+    "layer:app",
+    "domain:requoter"
   ],
   "targets": {
     "build": {

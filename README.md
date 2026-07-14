@@ -41,10 +41,14 @@ apps/
   requoter-app/        # the Ionic app (composition root)
   requoter-app-e2e/    # Playwright e2e
 libs/extensions/requoter/
-  contract/            # @sneat/extension-requoter-contract  — tokens & DTOs
-  internal/            # @sneat/extension-requoter-internal   — service impls + provideRequoterInternal()
-  shared/              # @sneat/extension-requoter-shared     — pages/components
+  runtime/             # @sneat/extension-requoter            — private service implementations
+  ui/                  # @sneat/extension-requoter-ui         — private pages/components
 ```
+
+The public contract is published independently from
+[`ext-requoter`](https://github.com/sneat-co/ext-requoter) as
+`@sneat/extension-requoter-contract`. App projects are composition roots: they
+consume that contract plus this repository's private runtime and UI layers.
 
 ## Create a new extension
 

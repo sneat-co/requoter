@@ -8,7 +8,7 @@ import {
 } from '@sneat/app';
 import type { SneatApp } from '@sneat/core';
 import { authRoutes } from '@sneat/auth-ui';
-import { provideRequoterInternal } from '@sneat/extension-requoter-internal';
+import { provideRequoter } from '@sneat/extension-requoter';
 import { App } from './app/app';
 import { appRoutes } from './app/app.routes';
 import { requoterAppEnvironmentConfig } from './environments/environment';
@@ -18,8 +18,8 @@ bootstrapApplication(App, {
   providers: [
     ...getStandardSneatProviders(requoterAppEnvironmentConfig),
     // Bind the template contract token (REQUOTER_SERVICE) to its concrete
-    // implementation. The app is the composition root and may wire -internal.
-    ...provideRequoterInternal(),
+    // implementation. The app is the composition root and may wire runtime code.
+    ...provideRequoter(),
     // `as SneatApp`: the template's placeholder appId isn't in @sneat/core's
     // SneatApp union yet. Remove the cast once @sneat/core allows any string
     // (or once the renamed app's id is registered).

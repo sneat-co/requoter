@@ -2,11 +2,11 @@ import { Route } from '@angular/router';
 import {
   templateRoutes,
   RequoterSpaceMenuComponent,
-} from '@sneat/extension-requoter-shared';
+} from '@sneat/extension-requoter-ui';
 import {
   requoterOnboardingRoutes,
   requoterProfileRoutes,
-} from '@sneat/extension-requoter-internal';
+} from '@sneat/extension-requoter';
 import { SpaceComponentBaseParams } from '@sneat/space-components';
 
 // Thin, requoter-only space shell. It provides SpaceComponentBaseParams (which

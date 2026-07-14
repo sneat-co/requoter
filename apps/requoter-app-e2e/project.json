@@ -9,7 +9,7 @@
   "// targets": "to see all targets run: nx show project requoter-app-e2e --web",
   "targets": {},
   "tags": [
-    "type:e2e",
-    "scope:requoter"
+    "layer:e2e",
+    "domain:requoter"
   ]
 }
