@@ -4,16 +4,16 @@ go 1.26
 
 require (
 	cloud.google.com/go/firestore v1.22.0
-	github.com/dal-go/dalgo v0.62.9
+	github.com/dal-go/dalgo v0.62.12
 	github.com/dal-go/dalgo2firestore v0.8.7
-	github.com/sneat-co/assetus/backend v0.2.0
+	github.com/sneat-co/assetus/backend v0.3.1
 	github.com/sneat-co/calendarius/backend v0.2.1
 	github.com/sneat-co/contactus/backend v0.1.3
 	github.com/sneat-co/ext-contactus/backend v0.1.2
-	github.com/sneat-co/sneat-core-modules v0.45.2
-	github.com/sneat-co/sneat-go-core v0.58.6
+	github.com/sneat-co/sneat-core-modules v0.46.2
+	github.com/sneat-co/sneat-go-core v0.60.0
 	github.com/strongo/random v0.0.1
-	github.com/strongo/strongoapp v0.31.41
+	github.com/strongo/strongoapp v0.31.44
 	github.com/strongo/validation v0.0.9
 )
 
@@ -35,11 +35,15 @@ require (
 	github.com/google/s2a-go v0.1.9 // indirect
 	github.com/googleapis/enterprise-certificate-proxy v0.3.16 // indirect
 	github.com/googleapis/gax-go/v2 v2.22.0 // indirect
+	github.com/gosimple/slug v1.15.0 // indirect
+	github.com/gosimple/unidecode v1.0.1 // indirect
 	github.com/mschoch/smat v0.2.0 // indirect
 	github.com/pkg/errors v0.9.1 // indirect
+	github.com/sneat-co/sneat-translations v0.9.0 // indirect
 	github.com/strongo/analytics v0.2.5 // indirect
 	github.com/strongo/decimal v0.1.1 // indirect
 	github.com/strongo/delaying v0.2.2 // indirect
+	github.com/strongo/i18n v0.8.13 // indirect
 	github.com/strongo/logus v0.4.1 // indirect
 	github.com/strongo/slice v0.3.5 // indirect
 	go.opentelemetry.io/auto/sdk v1.2.1 // indirect
