@@ -43,7 +43,7 @@ func TestOnboard_AgainstFirestoreEmulator(t *testing.T) {
 	}
 	t.Cleanup(func() { _ = client.Close() })
 	db := dalgo2firestore.NewDatabase("(default)", client)
-	facade.GetSneatDB = func(context.Context) (dal.DB, error) { return db, nil }
+	ctx = facade.WithSneatDB(ctx, db)
 
 	const userID = "testuser1"
 	const spaceID coretypes.SpaceID = "testspace1"
@@ -118,7 +118,7 @@ func TestOnboard_ReferencesExistingCar_AgainstFirestoreEmulator(t *testing.T) {
 	}
 	t.Cleanup(func() { _ = client.Close() })
 	db := dalgo2firestore.NewDatabase("(default)", client)
-	facade.GetSneatDB = func(context.Context) (dal.DB, error) { return db, nil }
+	ctx = facade.WithSneatDB(ctx, db)
 
 	const userID = "testuser2"
 	const spaceID coretypes.SpaceID = "testspace2"
