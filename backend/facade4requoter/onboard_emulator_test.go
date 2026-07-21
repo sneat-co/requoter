@@ -9,6 +9,7 @@ import (
 	"cloud.google.com/go/firestore"
 	"github.com/dal-go/dalgo/dal"
 	"github.com/dal-go/dalgo2firestore"
+	"github.com/dal-go/record"
 	"github.com/sneat-co/assetus/backend/const4assetus"
 	"github.com/sneat-co/assetus/backend/dto4assetus"
 	"github.com/sneat-co/assetus/backend/facade4assetus"
@@ -185,7 +186,7 @@ func seedSpace(t *testing.T, ctx context.Context, db dal.DB, spaceID coretypes.S
 	space.CountryID = "IE"
 	key := dbo4spaceus.NewSpaceKey(spaceID)
 	if err := db.RunReadwriteTransaction(ctx, func(ctx context.Context, tx dal.ReadwriteTransaction) error {
-		return tx.Set(ctx, dal.NewRecordWithData(key, space))
+		return tx.Set(ctx, record.NewRecordWithData(key, space))
 	}); err != nil {
 		t.Fatalf("seed space: %v", err)
 	}
@@ -202,7 +203,7 @@ func seedContactusMember(t *testing.T, ctx context.Context, db dal.DB, spaceID c
 	contactusDbo.AddContact("m1", brief)
 	key := dbo4spaceus.NewSpaceModuleKey(spaceID, "contactus")
 	if err := db.RunReadwriteTransaction(ctx, func(ctx context.Context, tx dal.ReadwriteTransaction) error {
-		return tx.Set(ctx, dal.NewRecordWithData(key, contactusDbo))
+		return tx.Set(ctx, record.NewRecordWithData(key, contactusDbo))
 	}); err != nil {
 		t.Fatalf("seed contactus member: %v", err)
 	}
