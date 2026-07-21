@@ -4,6 +4,7 @@ import (
 	"time"
 
 	"github.com/dal-go/dalgo/dal"
+	"github.com/dal-go/record"
 	"github.com/sneat-co/assetus/backend/const4assetus"
 	"github.com/sneat-co/assetus/backend/dto4assetus"
 	"github.com/sneat-co/assetus/backend/extras4assetus"
@@ -176,7 +177,7 @@ func Onboard(ctx facade.ContextWithUser, request dto4requoter.OnboardRequest) (r
 				return
 			}
 			profileKey := dal4requoter.NewProfileKey(request.SpaceID, profileID)
-			if err = tx.Insert(ctx, dal.NewRecordWithData(profileKey, &profile)); err != nil {
+			if err = tx.Insert(ctx, record.NewRecordWithData(profileKey, &profile)); err != nil {
 				return
 			}
 			if !params.SpaceModuleEntry.Record.Exists() {
