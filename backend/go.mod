@@ -4,7 +4,7 @@ go 1.26
 
 require (
 	cloud.google.com/go/firestore v1.24.0
-	github.com/dal-go/dalgo v0.63.1
+	github.com/dal-go/dalgo v0.63.2
 	github.com/dal-go/dalgo2firestore v0.9.6
 	github.com/dal-go/record v0.1.0
 	github.com/sneat-co/assetus/backend v0.3.7
@@ -12,7 +12,7 @@ require (
 	github.com/sneat-co/contactus/backend v0.1.9
 	github.com/sneat-co/ext-contactus/backend v0.1.7
 	github.com/sneat-co/sneat-core-modules v0.53.6
-	github.com/sneat-co/sneat-go-core v0.60.4
+	github.com/sneat-co/sneat-go-core v0.60.6
 	github.com/strongo/random v0.0.1
 	github.com/strongo/strongoapp v0.31.48
 	github.com/strongo/validation v0.0.10
