@@ -90,6 +90,8 @@ github.com/sneat-co/sneat-go-core v0.60.4 h1:td5D1oFefxVbA5UVU68+fEQSBZ3C39jieec
 github.com/sneat-co/sneat-go-core v0.60.4/go.mod h1:iiU41fDzW+E51mhQKp1hH6lvw6eLWZC0Nve9SbmbEJo=
 github.com/sneat-co/sneat-go-core v0.60.6 h1:PgGjj/XJCNKSQ8HyfSQmspIF+ZcfEOPLqFuMF5i4l4Y=
 github.com/sneat-co/sneat-go-core v0.60.6/go.mod h1:3+J9yzMhqYEmfovt35ycan18BqwqPod5PtciLGAKuNw=
+github.com/sneat-co/sneat-go-core v0.61.3 h1:cImcPnh3dCSGateiSeDW+m25fo3/HtcXLBFarfk0iBA=
+github.com/sneat-co/sneat-go-core v0.61.3/go.mod h1:3+J9yzMhqYEmfovt35ycan18BqwqPod5PtciLGAKuNw=
 github.com/stretchr/objx v0.1.0/go.mod h1:HFkY916IF+rwdDfMAkV7OtwuqBVzrE8GR6GFx+wExME=
 github.com/stretchr/testify v1.5.1/go.mod h1:5W2xD1RspED5o8YsWQXVCued0rvSQ+mT+I5cxcmMvtA=
 github.com/stretchr/testify v1.11.1 h1:7s2iGBzp5EwR7/aIZr8ao5+dra3wiQyKjjFuvgVKu7U=
