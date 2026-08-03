@@ -12,7 +12,7 @@ require (
 	github.com/sneat-co/contactus/backend v0.1.9
 	github.com/sneat-co/ext-contactus/backend v0.1.7
 	github.com/sneat-co/sneat-core-modules v0.53.6
-	github.com/sneat-co/sneat-go-core v0.61.3
+	github.com/sneat-co/sneat-go-core v0.62.0
 	github.com/strongo/random v0.0.1
 	github.com/strongo/strongoapp v0.31.50
 	github.com/strongo/validation v0.0.10
