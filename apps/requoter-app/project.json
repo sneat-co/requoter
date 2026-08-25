@@ -56,6 +56,10 @@
     "serve": {
       "continuous": true,
       "executor": "@angular/build:dev-server",
+      "options": {
+        "prebundle": false,
+        "port": 4271
+      },
       "configurations": {
         "production": {
           "buildTarget": "requoter-app:build:production"
