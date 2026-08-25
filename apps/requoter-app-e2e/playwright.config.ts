@@ -22,9 +22,12 @@ export default defineConfig({
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
     trace: 'on-first-retry',
   },
-  /* Run your local dev server before starting the tests */
+  /* Serve the production build via a static file server rather than the Vite
+   * dev server: in a linked worktree, `nx serve`'s Vite prebundle cache
+   * resolves through the git commondir into the canonical clone's
+   * `.angular/cache`, causing JIT-compiler errors and e2e timeouts. */
   webServer: {
-    command: 'pnpm exec nx run requoter-app:serve',
+    command: 'pnpm exec nx run requoter-app:serve-static',
     url: 'http://localhost:4200',
     reuseExistingServer: true,
     cwd: workspaceRoot,
