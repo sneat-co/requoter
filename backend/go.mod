@@ -1,8 +1,6 @@
 module github.com/sneat-co/requoter/backend
 
-go 1.26.0
-
-toolchain go1.27.0
+go 1.27.0
 
 require (
 	cloud.google.com/go/firestore v1.25.0
@@ -14,7 +12,7 @@ require (
 	github.com/sneat-co/contactus/backend v0.1.14
 	github.com/sneat-co/sneat-core-modules v0.65.13
 	github.com/sneat-co/sneat-ext-contracts/contactus v0.12.3
-	github.com/sneat-co/sneat-go-core v0.66.3
+	github.com/sneat-co/sneat-go-core v0.66.4
 	github.com/strongo/random v0.0.1
 	github.com/strongo/strongoapp v0.31.53
 	github.com/strongo/validation v0.0.10
