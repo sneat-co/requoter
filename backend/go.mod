@@ -8,7 +8,7 @@ require (
 	github.com/dal-go/dalgo2firestore v0.10.9
 	github.com/dal-go/record v0.1.3
 	github.com/sneat-co/assetus/backend v0.3.7
-	github.com/sneat-co/calendarius/backend v0.4.7
+	github.com/sneat-co/calendarius/backend v0.6.2
 	github.com/sneat-co/contactus/backend v0.1.14
 	github.com/sneat-co/sneat-core-modules v0.65.13
 	github.com/sneat-co/sneat-ext-contracts/contactus v0.12.3
@@ -38,8 +38,7 @@ require (
 	github.com/googleapis/gax-go/v2 v2.23.0 // indirect
 	github.com/mschoch/smat v0.2.0 // indirect
 	github.com/pkg/errors v0.9.1 // indirect
-	github.com/sneat-co/ext-calendarius/backend v0.0.3 // indirect
-	github.com/sneat-co/ext-contactus/backend v0.1.6 // indirect
+	github.com/sneat-co/sneat-ext-contracts/calendarius v0.27.3 // indirect
 	github.com/strongo/analytics v0.2.5 // indirect
 	github.com/strongo/decimal v0.1.2 // indirect
 	github.com/strongo/delaying v0.2.3 // indirect
