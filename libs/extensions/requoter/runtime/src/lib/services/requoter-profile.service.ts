@@ -1,11 +1,9 @@
-import {
-  Firestore as AngularFirestore,
-} from '@angular/fire/firestore';
+import { Firestore as AngularFirestore } from 'firebase/firestore';
 import { Injectable, Injector, inject } from '@angular/core';
 import { SneatApiService } from '@sneat/api';
 import { ISpaceContext } from '@sneat/space-models';
 import { ModuleSpaceItemService } from '@sneat/space-services';
-import { AssetService } from '@sneat/ext-assetus-components';
+import { ASSET_SERVICE, IAssetService } from '@sneat/extension-assetus-contract';
 import { CONTACTUS_SPACE_SERVICE } from '@sneat/extension-contactus-contract';
 import {
   IAssetVehicleContext,
@@ -40,7 +38,7 @@ export class RequoterProfileService
   extends ModuleSpaceItemService<IStoredProfileBrief, IStoredProfileDbo>
   implements IRequoterProfileService
 {
-  private readonly assetService = inject(AssetService);
+  private readonly assetService = inject<IAssetService>(ASSET_SERVICE);
   // Optional: enrich driver names when the host provides contactus; otherwise the
   // view falls back to showing the contact id. Keeps this service host-agnostic.
   private readonly contactusSpaceService = inject(CONTACTUS_SPACE_SERVICE, {

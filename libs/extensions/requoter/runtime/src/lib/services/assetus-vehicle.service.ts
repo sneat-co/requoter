@@ -1,6 +1,10 @@
 import { Injectable, inject } from '@angular/core';
 import { ISpaceContext } from '@sneat/space-models';
-import { AssetService } from '@sneat/ext-assetus-components';
+import {
+  ASSET_SERVICE,
+  ICreateAssetRequest,
+  IAssetService,
+} from '@sneat/extension-assetus-contract';
 import {
   IAssetDboBase,
   IAssetVehicleContext,
@@ -32,12 +36,25 @@ import { assetToVehicleRef } from '../assetus/asset-to-vehicle-ref';
  */
 @Injectable()
 export class AssetusVehicleService implements IRequoterVehicleService {
-  private readonly assetService = inject(AssetService);
+  private readonly assetService = inject<IAssetService>(ASSET_SERVICE);
 
   watchVehicles(space: ISpaceContext): Observable<IVehicleRef[]> {
     return this.assetService
-      .watchSpaceAssets<'vehicle', IAssetVehicleExtra>(space, 'vehicle')
-      .pipe(map((assets) => assets.map((a) => assetToVehicleRef(a))));
+      .watchAssets(space.id)
+      .pipe(
+        map((assets) =>
+          assets.map(({ id, dbo }) =>
+            assetToVehicleRef({
+              id,
+              space,
+              dbo: dbo as unknown as IAssetDboBase<
+                'vehicle',
+                IAssetVehicleExtra
+              >,
+            }),
+          ),
+        ),
+      );
   }
 
   createVehicle(
@@ -48,13 +65,14 @@ export class AssetusVehicleService implements IRequoterVehicleService {
     // The created/updated audit fields on IAssetDboBase are set server-side by the
     // Assetus create endpoint, so we cast the client-built asset (which carries
     // only what the user entered) to the persisted shape.
-    const asset = {
-      title:
+    const asset: Omit<ICreateAssetRequest, 'spaceID'> = {
+      name:
         input.name?.trim() ||
         [input.make, input.model].filter(Boolean).join(' ') ||
         'Car',
       status: owned ? 'active' : 'draft',
-      category: 'vehicle',
+      category: 'vehicles',
+      condition: 'good',
       type: 'car',
       possession: owned ? 'owning' : 'undisclosed',
       extraType: 'vehicle',
@@ -66,13 +84,21 @@ export class AssetusVehicleService implements IRequoterVehicleService {
         engineFuel: '',
       },
       ...(input.year ? { yearOfBuild: input.year } : {}),
-    } as unknown as IAssetDboBase<'vehicle', IAssetVehicleExtra>;
+    };
     return this.assetService
-      .createAsset<'vehicle', IAssetVehicleExtra>(space, {
+      .createAsset({
         spaceID: space.id,
-        asset,
+        ...asset,
       })
-      .pipe(map((ctx) => assetToVehicleRef(ctx)));
+      .pipe(
+        map(({ id, asset: dbo }) =>
+          assetToVehicleRef({
+            id,
+            space,
+            dbo: dbo as unknown as IAssetDboBase<'vehicle', IAssetVehicleExtra>,
+          }),
+        ),
+      );
   }
 
   selectVehicle(
@@ -80,10 +106,11 @@ export class AssetusVehicleService implements IRequoterVehicleService {
     assetId: string,
   ): Observable<IVehicleRef> {
     return this.assetService
-      .watchAssetByID<IAssetDboBase<'vehicle', IAssetVehicleExtra>>(
-        space,
-        assetId,
-      )
-      .pipe(map((ctx) => assetToVehicleRef(ctx as unknown as IAssetVehicleContext)));
+      .watchAssetByID(space, assetId)
+      .pipe(
+        map((ctx) =>
+          assetToVehicleRef(ctx as unknown as IAssetVehicleContext),
+        ),
+      );
   }
 }

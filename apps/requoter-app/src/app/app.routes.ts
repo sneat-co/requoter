@@ -1,6 +1,5 @@
 import { Route } from '@angular/router';
-import { AuthGuard } from '@angular/fire/auth-guard';
-import { redirectToLoginIfNotSignedIn } from '@sneat/auth-core';
+import { sneatAuthGuard } from '@sneat/auth-core';
 import { spaceHomeRedirectGuard } from '@sneat/space-services';
 
 export const appRoutes: Route[] = [
@@ -30,8 +29,7 @@ export const appRoutes: Route[] = [
     // row links to /my, which lands on the quotes dashboard; the user profile
     // (linked auth accounts, country) moves to /my/profile.
     path: 'my',
-    canActivate: [AuthGuard],
-    data: { authGuardPipe: () => redirectToLoginIfNotSignedIn },
+    canActivate: [sneatAuthGuard],
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'quotes' },
       {

@@ -1,21 +1,18 @@
 import { Provider } from '@angular/core';
 import { Route } from '@angular/router';
-import { AssetService } from '@sneat/ext-assetus-components';
 import { REQUOTER_PROFILE_SERVICE } from '@sneat/extension-requoter-contract';
 import { RequoterProfileService } from './services';
 
 /**
  * Route-scoped providers for the profile read view. Attaching these to a route's
- * `providers` (not app root) means `AssetService` + the profile read service are
- * instantiated lazily — only when a profile route is actually opened — and torn
- * down with that route subtree. `AssetService` is not `providedIn:'root'`, so it
- * is provided here; the profile service re-reads the referenced car + insurance
- * document through it. The shared details page injects only
+ * `providers` (not app root) means the profile read service is instantiated
+ * lazily — only when a profile route is actually opened — and torn down with
+ * that route subtree. The host supplies the Assetus implementation through the
+ * contract token; the shared details page injects only
  * `REQUOTER_PROFILE_SERVICE`.
  */
 export function provideRequoterProfile(): Provider[] {
   return [
-    AssetService,
     RequoterProfileService,
     { provide: REQUOTER_PROFILE_SERVICE, useExisting: RequoterProfileService },
   ];

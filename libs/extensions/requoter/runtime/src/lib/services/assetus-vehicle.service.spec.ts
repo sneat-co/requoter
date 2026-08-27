@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { AssetService } from '@sneat/ext-assetus-components';
+import { ASSET_SERVICE } from '@sneat/extension-assetus-contract';
 import { ISpaceContext } from '@sneat/space-models';
 import { IVehicleRef } from '@sneat/extension-requoter-contract';
 import { of } from 'rxjs';
@@ -13,11 +13,11 @@ class FakeAssetService {
   watchByIdArg: string | undefined;
   createCalls = 0;
 
-  createAsset(_space: ISpaceContext, request: any) {
+  createAsset(request: any) {
     this.createCalls++;
     this.createArg = request;
-    // Echo the requested asset back as the created context.
-    return of({ id: 'newAsset', space: _space, dbo: request.asset, brief: request.asset });
+    // Echo the requested asset back as the modern Assetus response.
+    return of({ id: 'newAsset', asset: request });
   }
   watchAssetByID(_space: ISpaceContext, itemID: string) {
     this.watchByIdArg = itemID;
@@ -36,7 +36,7 @@ class FakeAssetService {
       },
     });
   }
-  watchSpaceAssets() {
+  watchAssets() {
     return of([]);
   }
 }
@@ -50,7 +50,7 @@ describe('AssetusVehicleService', () => {
     TestBed.configureTestingModule({
       providers: [
         AssetusVehicleService,
-        { provide: AssetService, useValue: fake },
+        { provide: ASSET_SERVICE, useValue: fake },
       ],
     });
     service = TestBed.inject(AssetusVehicleService);
@@ -68,8 +68,8 @@ describe('AssetusVehicleService', () => {
     const ref = run<IVehicleRef>(
       service.createVehicle(space, { make: 'Toyota', model: 'Corolla', ownership: 'prospective' }),
     );
-    expect(fake.createArg.asset.possession).toBe('undisclosed');
-    expect(fake.createArg.asset.status).toBe('draft');
+    expect(fake.createArg.possession).toBe('undisclosed');
+    expect(fake.createArg.status).toBe('draft');
     expect(ref.ownership).toBe('prospective'); // never returned as owned
   });
 
@@ -77,8 +77,8 @@ describe('AssetusVehicleService', () => {
     const ref = run<IVehicleRef>(
       service.createVehicle(space, { make: 'Toyota', model: 'Corolla', ownership: 'owned' }),
     );
-    expect(fake.createArg.asset.possession).toBe('owning');
-    expect(fake.createArg.asset.status).toBe('active');
+    expect(fake.createArg.possession).toBe('owning');
+    expect(fake.createArg.status).toBe('active');
     expect(ref.ownership).toBe('owned');
   });
 
@@ -92,12 +92,12 @@ describe('AssetusVehicleService', () => {
         ownership: 'owned',
       }),
     );
-    expect(fake.createArg.asset.extra).toMatchObject({
+    expect(fake.createArg.extra).toMatchObject({
       make: 'Toyota',
       model: 'Corolla',
       regNumber: 'AB12 CDE',
     });
-    expect(fake.createArg.asset.yearOfBuild).toBe(2019);
+    expect(fake.createArg.yearOfBuild).toBe(2019);
     expect(ref.displayCache).toEqual({
       make: 'Toyota',
       model: 'Corolla',
