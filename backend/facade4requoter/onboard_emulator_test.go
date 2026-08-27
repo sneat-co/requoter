@@ -199,6 +199,8 @@ func seedContactusMember(t *testing.T, ctx context.Context, db dal.DB, spaceID c
 	contactusDbo := &dbo4contactus.ContactusSpaceDbo{}
 	brief := &briefs4contactus.ContactBrief{}
 	brief.UserID = userID
+	brief.Type = briefs4contactus.ContactTypePerson
+	brief.Title = "Test User"
 	brief.Roles = []string{const4contactus.SpaceMemberRoleMember}
 	contactusDbo.AddContact("m1", brief)
 	key := dbo4spaceus.NewSpaceModuleKey(spaceID, "contactus")
