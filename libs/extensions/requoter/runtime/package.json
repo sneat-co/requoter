@@ -13,13 +13,13 @@
     "@sneat/core": "^0.26.4",
     "@sneat/space-models": "^0.26.4",
     "@sneat/space-services": "^0.26.4",
-    "@sneat/extension-requoter-contract": "^0.0.2",
+    "@sneat/extension-requoter-contract": "0.0.2",
     "vitest": "^4.0.9",
     "@sneat/mod-assetus-core": "0.11.0",
     "@sneat/extension-contactus-contract": "0.12.2",
     "@angular/router": ">=22.0.0 <23.0.0",
     "@sneat/extension-assetus-contract": "0.2.0",
-    "@sneat/extension-requoter-ui": "^0.0.3"
+    "@sneat/extension-requoter-ui": "0.0.4"
   },
   "sideEffects": false
 }

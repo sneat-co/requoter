@@ -1,3 +1,4 @@
+import { sneatAuthGuard } from '@sneat/auth-core';
 import { appRoutes } from './app.routes';
 
 describe('appRoutes', () => {
@@ -12,7 +13,7 @@ describe('appRoutes', () => {
     expect(my).toBeDefined();
     // The guard lives on the /my parent, protecting all its children.
     expect(my?.canActivate?.length).toBeGreaterThan(0);
-    expect(typeof my?.data?.['authGuardPipe']).toBe('function');
+    expect(my?.canActivate).toEqual([sneatAuthGuard]);
     // /my and /my/ redirect to /my/quotes.
     const myDefault = my?.children?.find((r) => r.path === '');
     expect(myDefault?.pathMatch).toBe('full');
