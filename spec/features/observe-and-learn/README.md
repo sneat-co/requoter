@@ -56,35 +56,45 @@ correction.
 
 ## Acceptance Criteria
 
-### AC: capture requires opt-in
+### AC: capture
+
+Requires opt-in.
 
 Scenario: no observation without consent
 Given the user has not opted into observe-&-learn
 When the user types into an unmapped field
 Then nothing is captured and nothing is sent to the backend.
 
-### AC: captured value goes only to the profile
+### AC: captured
+
+Value goes only to the profile.
 
 Scenario: value routed to profile, not the cache
 Given the user has opted in and fills an unmapped field
 When the user confirms the "save to your profile?" prompt
 Then the value is stored in the user's profile and no value is included in the mapping-correction payload sent to the cache.
 
-### AC: field classified without its value
+### AC: field
+
+Classified without its value.
 
 Scenario: privacy guard on classification
 Given a captured unmapped field awaiting a schema key
 When the resolver classifies it
 Then the classification request contains the field metadata only and not the entered value.
 
-### AC: association improves the shared mapping
+### AC: association
+
+Improves the shared mapping.
 
 Scenario: learn the form for next time
 Given the user confirms saving a captured field
 When the selector↔key association is submitted
 Then a `candidate` correction is recorded for that form's fingerprint.
 
-### AC: new schema key is quarantined from the contract
+### AC: new
+
+Schema key is quarantined from the contract.
 
 Scenario: provisional key on a novel field
 Given the classifier proposes a schema key that is not in the contract schema

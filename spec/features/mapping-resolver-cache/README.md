@@ -65,35 +65,45 @@ merged result is what `get` returns.
 
 ## Acceptance Criteria
 
-### AC: second visit to a known form is a cache hit
+### AC: second
+
+Visit to a known form is a cache hit.
 
 Scenario: reuse a cached mapping
 Given a form fingerprint already has a stored mapping
 When `get(fingerprint)` is called
 Then the stored mapping is returned without invoking the LLM.
 
-### AC: resolver receives no values
+### AC: resolver
+
+Receives no values.
 
 Scenario: privacy guard on resolution
 Given a cache miss for a form
 When the resolver builds the LLM request
 Then the request contains only field metadata and schema key names, and no profile values.
 
-### AC: verified override wins over candidate
+### AC: verified
+
+Override wins over candidate.
 
 Scenario: serving precedence
 Given a form has both a `candidate` mapping and a `verified` override for the same field
 When the mapping is served
 Then the served selector for that field comes from the verified override.
 
-### AC: changed form does not return stale mapping
+### AC: changed
+
+Form does not return stale mapping.
 
 Scenario: version via structure hash
 Given a stored mapping for a form whose `structureHash` has since changed
 When `get` is called with the new fingerprint
 Then it returns a miss rather than the mapping stored under the old hash.
 
-### AC: candidate graduates after N uncorrected uses
+### AC: candidate
+
+Graduates after N uncorrected uses.
 
 Scenario: automatic graduation
 Given a `candidate` mapping that has been used N times with no user correction
