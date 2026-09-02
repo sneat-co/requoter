@@ -56,28 +56,36 @@ version.
 
 ## Acceptance Criteria
 
-### AC: forms detected on a rendered page
+### AC: forms
+
+Detected on a rendered page.
 
 Scenario: detect a multi-step insurer form
 Given an insurer page that renders its quote form after initial load
 When the content script scans the page
 Then it reports the form and its fields once the form has rendered, including fields inside same-origin iframes.
 
-### AC: serialized payload carries no values
+### AC: serialized
+
+Payload carries no values.
 
 Scenario: privacy guard on serialization
 Given a form whose fields already contain user-entered text
 When the serializer produces the field-metadata payload
 Then no field value appears anywhere in the payload, only field metadata.
 
-### AC: fingerprint is stable across visits
+### AC: fingerprint
+
+Is stable across visits.
 
 Scenario: same form, same hash
 Given the same insurer form is loaded on two separate visits
 When the fingerprint is computed each time
 Then the `structureHash` is identical on both visits.
 
-### AC: fingerprint changes when the form changes
+### AC: fingerprint
+
+Changes when the form changes.
 
 Scenario: changed form, new hash
 Given an insurer form whose field set or structure has changed
