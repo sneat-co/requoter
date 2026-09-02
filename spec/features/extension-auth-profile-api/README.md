@@ -53,7 +53,7 @@ data as if successful.
 
 ## Acceptance Criteria
 
-### AC: profile
+### AC: profile-fetch-requires-a-valid-token
 
 Fetch requires a valid token.
 
@@ -62,7 +62,7 @@ Given a request to the Profile API without a valid token
 When the API handles it
 Then it rejects the request and returns no profile data.
 
-### AC: profile
+### AC: profile-response-carries-values-and-schema-keys
 
 Response carries values and schema keys.
 
@@ -71,7 +71,7 @@ Given an authenticated request from the extension
 When the Profile API responds
 Then the response includes the user's profile values and the schema key list drawn from the contract library.
 
-### AC: expired
+### AC: expired-session-prompts-sign-in-rather-than-failing-silently
 
 Session prompts sign-in rather than failing silently.
 
