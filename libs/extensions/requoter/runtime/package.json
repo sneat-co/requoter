@@ -1,6 +1,6 @@
 {
   "name": "@sneat/extension-requoter",
-  "version": "0.0.3",
+  "version": "0.0.4",
   "publishConfig": {
     "access": "public"
   },
@@ -19,7 +19,7 @@
     "@sneat/extension-contactus-contract": "^0.12.4",
     "@angular/router": ">=22.0.0 <23.0.0",
     "@sneat/extension-assetus-contract": "^0.2.1",
-    "@sneat/extension-requoter-ui": "0.0.4"
+    "@sneat/extension-requoter-ui": "0.0.5"
   },
   "sideEffects": false
 }
