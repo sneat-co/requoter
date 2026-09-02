@@ -15,8 +15,8 @@
     "@sneat/auth-core": "^0.26.4 || ^0.27.0",
     "@sneat/auth-models": "^0.26.4 || ^0.27.0",
     "@sneat/auth-ui": "^0.26.4 || ^0.27.0",
-    "@sneat/extension-contactus": "0.14.5",
-    "@sneat/extension-contactus-ui": "0.14.5",
+    "@sneat/extension-contactus": "^0.14.5",
+    "@sneat/extension-contactus-ui": "^0.14.5",
     "@sneat/core": "^0.26.4 || ^0.27.0",
     "@sneat/dto": "^0.26.4 || ^0.27.0",
     "@sneat/random": "0.0.4",
@@ -26,7 +26,7 @@
     "@sneat/ui": "^0.26.4 || ^0.27.0",
     "@sneat/extension-requoter-contract": "0.0.3",
     "vitest": "^4.0.9",
-    "@sneat/extension-contactus-contract": "0.12.4"
+    "@sneat/extension-contactus-contract": "^0.12.4"
   },
   "sideEffects": false
 }
