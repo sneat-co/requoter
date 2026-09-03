@@ -9,7 +9,7 @@ require (
 	github.com/dal-go/record v0.1.3
 	github.com/sneat-co/assetus/backend v0.8.6
 	github.com/sneat-co/calendarius/backend v0.9.0
-	github.com/sneat-co/contactus/backend v0.3.5
+	github.com/sneat-co/contactus/backend v0.3.6
 	github.com/sneat-co/sneat-core-modules v0.70.4
 	github.com/sneat-co/sneat-ext-contracts/contactus v0.12.8
 	github.com/sneat-co/sneat-go-core v0.67.4
