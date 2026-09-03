@@ -88,6 +88,8 @@ github.com/sneat-co/contactus/backend v0.1.14 h1:N43a/gjMA3zHst1LUMkO32ntqwDQqCU
 github.com/sneat-co/contactus/backend v0.1.14/go.mod h1:6Qb3Jd82JCugiFHM5z29QHupkS2jJgXKZJi/kdmi+Ss=
 github.com/sneat-co/contactus/backend v0.3.5 h1:m6OBS9x2p1O5kr44KbhBthrZA9HbpLuqqWZvcZfSEgo=
 github.com/sneat-co/contactus/backend v0.3.5/go.mod h1:QKQOBwPRX03oMPVeOB2oWEFlYTEOZ7ychOuvAzEoYdo=
+github.com/sneat-co/contactus/backend v0.3.6 h1:bTLescP5cAgSShx8eHvrYSrXqlwyO/9eFsVvAu0Mqlg=
+github.com/sneat-co/contactus/backend v0.3.6/go.mod h1:QKQOBwPRX03oMPVeOB2oWEFlYTEOZ7ychOuvAzEoYdo=
 github.com/sneat-co/sneat-core-modules v0.65.13 h1:vWRVd2pDQoyq3G2jpFCYLl+OMQlF84OacuXNLaMijPI=
 github.com/sneat-co/sneat-core-modules v0.65.13/go.mod h1:1Av8i15j4Cn+QR6d+1t911BQBaXrOgaHyVKoJ3yEKrM=
 github.com/sneat-co/sneat-core-modules v0.65.20/go.mod h1:uUmYLoY1CErSMzMIWcT3Lo7IpGuYux5MezA1TgJ3hfY=
