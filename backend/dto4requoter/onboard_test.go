@@ -15,7 +15,15 @@ func validRequest(car OnboardCar) OnboardRequest {
 	}
 }
 
-func TestOnboardRequest_Validate_car(t *testing.T) {
+func TestOnboardRequest_Validate(t *testing.T) {
+	t.Run("rejects empty spaceID", func(t *testing.T) {
+		req := validRequest(OnboardCar{Name: "Car 1"})
+		req.SpaceID = ""
+		if err := req.Validate(); err == nil {
+			t.Fatal("expected error for empty spaceID")
+		}
+	})
+
 	t.Run("rejects a car with neither name nor assetID", func(t *testing.T) {
 		if err := validRequest(OnboardCar{}).Validate(); err == nil {
 			t.Fatal("expected an error for a car with no name and no assetID")
@@ -29,9 +37,42 @@ func TestOnboardRequest_Validate_car(t *testing.T) {
 	})
 
 	t.Run("accepts a car referenced by assetID even without a name", func(t *testing.T) {
-		// When the frontend already created/selected the Assetus asset, the name is
-		// optional — the endpoint references the asset rather than creating it.
 		if err := validRequest(OnboardCar{AssetID: "asset123"}).Validate(); err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+	})
+
+	t.Run("rejects driver with empty first and last names", func(t *testing.T) {
+		req := validRequest(OnboardCar{Name: "Family car"})
+		req.Drivers = []OnboardDriver{{FirstName: "   ", LastName: ""}}
+		if err := req.Validate(); err == nil {
+			t.Fatal("expected error for empty driver name")
+		}
+	})
+
+	t.Run("accepts driver with only first or only last name", func(t *testing.T) {
+		req := validRequest(OnboardCar{Name: "Family car"})
+		req.Drivers = []OnboardDriver{
+			{FirstName: "Cher"},
+			{LastName: "Madonna"},
+		}
+		if err := req.Validate(); err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+	})
+
+	t.Run("rejects invalid insurance renewal date format", func(t *testing.T) {
+		req := validRequest(OnboardCar{Name: "Family car"})
+		req.Insurance = OnboardInsurance{RenewalDate: "invalid-date"}
+		if err := req.Validate(); err == nil {
+			t.Fatal("expected error for invalid renewal date")
+		}
+	})
+
+	t.Run("accepts valid insurance renewal date", func(t *testing.T) {
+		req := validRequest(OnboardCar{Name: "Family car"})
+		req.Insurance = OnboardInsurance{RenewalDate: "2026-12-31"}
+		if err := req.Validate(); err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
 	})

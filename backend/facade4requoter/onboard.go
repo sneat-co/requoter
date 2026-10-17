@@ -19,6 +19,7 @@ import (
 	"github.com/sneat-co/requoter/backend/dal4requoter"
 	"github.com/sneat-co/requoter/backend/dbo4requoter"
 	"github.com/sneat-co/requoter/backend/dto4requoter"
+	"github.com/sneat-co/sneat-core-modules/core/extra"
 	"github.com/sneat-co/sneat-core-modules/spaceus/dal4spaceus"
 	"github.com/sneat-co/sneat-ext-contracts/contactus/contactusmodels/briefs4contactus"
 	"github.com/sneat-co/sneat-go-core/coretypes"
@@ -26,6 +27,16 @@ import (
 	"github.com/sneat-co/sneat-go-core/models/dbmodels"
 	"github.com/strongo/random"
 	"github.com/strongo/strongoapp/person"
+)
+
+var (
+	createAsset     = facade4assetus.CreateAsset
+	createMember    = facade4contactus.CreateMember
+	createHappening = facade4calendarius.CreateHappening
+	createSpaceItem = dal4spaceus.CreateSpaceItem[*dbo4requoter.RequoterSpaceDbo]
+	setDocExtra     = func(req *dto4assetus.CreateAssetRequest, extraType extra.Type, extraVal extra.Data) error {
+		return req.SetExtra(extraType, extraVal)
+	}
 )
 
 // Onboard creates a quote-ready profile for the space in a single call,
@@ -57,7 +68,7 @@ func Onboard(ctx facade.ContextWithUser, request dto4requoter.OnboardRequest) (r
 			Type:         const4assetus.TypeVehicleCar,
 		}
 		var carResp dto4assetus.CreateAssetResponse
-		if carResp, err = facade4assetus.CreateAsset(ctx, carReq); err != nil {
+		if carResp, err = createAsset(ctx, carReq); err != nil {
 			response.FailedStep = "car"
 			return
 		}
@@ -81,7 +92,7 @@ func Onboard(ctx facade.ContextWithUser, request dto4requoter.OnboardRequest) (r
 			},
 		}
 		var contact dal4contactus.ContactEntry
-		if contact, err = facade4contactus.CreateMember(ctx, memberReq); err != nil {
+		if contact, err = createMember(ctx, memberReq); err != nil {
 			response.FailedStep = "driver"
 			return
 		}
@@ -106,12 +117,12 @@ func Onboard(ctx facade.ContextWithUser, request dto4requoter.OnboardRequest) (r
 			ExpiresOn:      request.Insurance.RenewalDate,
 			InsuredAssetID: response.AssetID,
 		}
-		if err = docReq.SetExtra(extras4assetus.AssetExtraTypeDocument, docExtra); err != nil {
+		if err = setDocExtra(&docReq, extras4assetus.AssetExtraTypeDocument, docExtra); err != nil {
 			response.FailedStep = "insurance"
 			return
 		}
 		var docResp dto4assetus.CreateAssetResponse
-		if docResp, err = facade4assetus.CreateAsset(ctx, docReq); err != nil {
+		if docResp, err = createAsset(ctx, docReq); err != nil {
 			response.FailedStep = "insurance"
 			return
 		}
@@ -145,7 +156,7 @@ func Onboard(ctx facade.ContextWithUser, request dto4requoter.OnboardRequest) (r
 			},
 		}
 		var happResp dto4calendarius.CreateHappeningResponse
-		if happResp, err = facade4calendarius.CreateHappening(ctx, happReq); err != nil {
+		if happResp, err = createHappening(ctx, happReq); err != nil {
 			response.FailedStep = "renewal"
 			return
 		}
@@ -156,7 +167,7 @@ func Onboard(ctx facade.ContextWithUser, request dto4requoter.OnboardRequest) (r
 	userID := ctx.User().GetUserID()
 	now := time.Now()
 
-	err = dal4spaceus.CreateSpaceItem(ctx, request.SpaceRequest, const4requoter.ExtensionID, new(dbo4requoter.RequoterSpaceDbo),
+	err = createSpaceItem(ctx, request.SpaceRequest, const4requoter.ExtensionID, new(dbo4requoter.RequoterSpaceDbo),
 		func(ctx facade.ContextWithUser, tx dal.ReadwriteTransaction, params *dal4spaceus.ModuleSpaceWorkerParams[*dbo4requoter.RequoterSpaceDbo]) (err error) {
 			if err = params.GetRecords(ctx, tx); err != nil {
 				return
