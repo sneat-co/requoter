@@ -4,15 +4,15 @@ go 1.27.0
 
 require (
 	cloud.google.com/go/firestore v1.29.0
-	github.com/dal-go/dalgo v0.95.3
+	github.com/dal-go/dalgo v0.95.4
 	github.com/dal-go/dalgo2firestore v0.10.41
 	github.com/dal-go/record v0.1.5
-	github.com/sneat-co/assetus/backend v0.8.6
-	github.com/sneat-co/calendarius/backend v0.9.1
-	github.com/sneat-co/contactus/backend v0.3.6
-	github.com/sneat-co/sneat-core-modules v0.70.9
-	github.com/sneat-co/sneat-ext-contracts/contactus v0.12.8
-	github.com/sneat-co/sneat-go-core v0.67.6
+	github.com/sneat-co/assetus/backend v0.11.15
+	github.com/sneat-co/calendarius/backend v0.12.8
+	github.com/sneat-co/contactus/backend v0.7.1
+	github.com/sneat-co/sneat-core-modules v0.104.3
+	github.com/sneat-co/sneat-ext-contracts/contactus v0.12.12
+	github.com/sneat-co/sneat-go-core v0.72.0
 	github.com/strongo/random v0.0.3
 	github.com/strongo/strongoapp v0.31.72
 	github.com/strongo/validation v0.0.17
@@ -27,9 +27,9 @@ require (
 	github.com/RoaringBitmap/roaring/v2 v2.30.0 // indirect
 	github.com/alexsergivan/transliterator v1.0.1 // indirect
 	github.com/bits-and-blooms/bitset v1.24.6 // indirect
-	github.com/bots-go-framework/bots-fw-store v0.14.1 // indirect
+	github.com/bots-go-framework/bots-fw-store v0.14.2 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
-	github.com/crediterra/money v0.4.0 // indirect
+	github.com/crediterra/money v0.4.2 // indirect
 	github.com/felixge/httpsnoop v1.1.0 // indirect
 	github.com/go-logr/logr v1.4.4 // indirect
 	github.com/go-logr/stdr v1.2.2 // indirect
@@ -38,16 +38,17 @@ require (
 	github.com/googleapis/gax-go/v2 v2.26.2 // indirect
 	github.com/mschoch/smat v0.2.0 // indirect
 	github.com/pkg/errors v0.9.1 // indirect
-	github.com/sneat-co/sneat-ext-contracts/calendarius v0.27.4 // indirect
-	github.com/sneat-co/sneat-translations v0.10.5 // indirect
-	github.com/strongo/analytics v0.2.8 // indirect
-	github.com/strongo/decimal v0.1.2 // indirect
-	github.com/strongo/delaying v0.2.6 // indirect
-	github.com/strongo/i18n v0.8.20 // indirect
-	github.com/strongo/logus v0.4.3 // indirect
+	github.com/sneat-co/sneat-ext-contracts/calendarius v0.27.8 // indirect
+	github.com/sneat-co/sneat-ext-contracts/media v0.1.2 // indirect
+	github.com/sneat-co/sneat-translations v0.10.15 // indirect
+	github.com/strongo/analytics v0.2.10 // indirect
+	github.com/strongo/decimal v0.1.5 // indirect
+	github.com/strongo/delaying v0.2.10 // indirect
+	github.com/strongo/i18n v0.8.25 // indirect
+	github.com/strongo/logus v0.4.8 // indirect
 	github.com/strongo/slice v0.3.14 // indirect
 	go.opentelemetry.io/auto/sdk v1.2.1 // indirect
-	go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc v0.67.0 // indirect
+	go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc v0.68.0 // indirect
 	go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp v0.69.0 // indirect
 	go.opentelemetry.io/otel v1.45.0 // indirect
 	go.opentelemetry.io/otel/metric v1.45.0 // indirect
@@ -65,4 +66,5 @@ require (
 	google.golang.org/genproto/googleapis/rpc v0.0.0-20261019180522-ce908d29299b // indirect
 	google.golang.org/grpc v1.84.0 // indirect
 	google.golang.org/protobuf v1.36.12 // indirect
+	gopkg.in/yaml.v3 v3.0.1 // indirect
 )
