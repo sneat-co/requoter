@@ -66,6 +66,8 @@ github.com/dal-go/dalgo v0.101.2 h1:+kRsgQn/Mbm0VBx+1TN2CinCpeXm0SokTQif7njk+as=
 github.com/dal-go/dalgo v0.101.2/go.mod h1:UCGV7G50rWbXamWXbmbBGmHiACWtNYUFNIL+qM5AAs8=
 github.com/dal-go/dalgo v0.101.4 h1:ivdMAwxoMSROWAGATylTJvCEdBQpgRgUfio44la+Ffs=
 github.com/dal-go/dalgo v0.101.4/go.mod h1:UCGV7G50rWbXamWXbmbBGmHiACWtNYUFNIL+qM5AAs8=
+github.com/dal-go/dalgo v0.102.0 h1:c2/IeLs+URsW345hDVsA7mf9Qk87RFk+X25/awFDtjI=
+github.com/dal-go/dalgo v0.102.0/go.mod h1:UCGV7G50rWbXamWXbmbBGmHiACWtNYUFNIL+qM5AAs8=
 github.com/dal-go/dalgo2firestore v0.10.13 h1:fH4mDa2F/l5J//Fgh71Py6lh9VHw8ufdBtAJ31ghQ1w=
 github.com/dal-go/dalgo2firestore v0.10.13/go.mod h1:yg6dTZVqqO9yq4zlGgSCKy4Mum4qRmjF8qOoFIrtTnE=
 github.com/dal-go/dalgo2firestore v0.10.15 h1:5AkWrjxbJylMMF6ghu8XoE+APsITAfAq+ElyFtxcwj0=
@@ -173,6 +175,8 @@ github.com/sneat-co/sneat-ext-contracts/contactus v0.12.14-0.20261105120839-0aa2
 github.com/sneat-co/sneat-ext-contracts/contactus v0.12.14-0.20261105120839-0aa2e68a8eb7/go.mod h1:y3MmekTFPQqKDqQW4xZCaG4a50wtNZYDp6nLv6ET+kw=
 github.com/sneat-co/sneat-ext-contracts/contactus v0.12.14-0.20261107082157-23c4561ccc94 h1:STbdkkqEbd5QRccH9dHijdSYZosSJ22JjTidZl5vYj8=
 github.com/sneat-co/sneat-ext-contracts/contactus v0.12.14-0.20261107082157-23c4561ccc94/go.mod h1:+cY51atsN0rYxl3K6w8If3UQOCfs0JuSnzk+IEP2dvc=
+github.com/sneat-co/sneat-ext-contracts/contactus v0.12.14-0.20261107171828-b26251aa4d0b h1:XaPg5ZUb5IZam6jD4vl8nfyWoMnds8rjA43osOO8Ys4=
+github.com/sneat-co/sneat-ext-contracts/contactus v0.12.14-0.20261107171828-b26251aa4d0b/go.mod h1:jbkEGUtQYxriM6reEV229xXtPR4rZ4UHzz1vRFqLX2A=
 github.com/sneat-co/sneat-ext-contracts/media v0.1.2 h1:xskxD0M5c3yiA/GPr12he3XJDbYogjOuB7yB0GDc1FI=
 github.com/sneat-co/sneat-ext-contracts/media v0.1.2/go.mod h1:h9Oe1tfafplZzHu8JhDNmyHkKKiYSP77qKPH6TAFj9k=
 github.com/sneat-co/sneat-go-core v0.66.7 h1:z600Kod/W96b6tVGjWWMsemSIJiR/wmi8wcHzsq391s=
@@ -183,6 +187,8 @@ github.com/sneat-co/sneat-go-core v0.67.6 h1:ijwcN91t3dc4yI7G5zfgDTK/pE4QmBOiyDB
 github.com/sneat-co/sneat-go-core v0.67.6/go.mod h1:CjzXOvkDjmQ8JhORlvNSxqGxnp7yXJot1n9T8dcgpE0=
 github.com/sneat-co/sneat-go-core v0.77.1 h1:msVhjIcHs9bjZGlXTcSH2nVwiLIhu+2DvophNLDkXqE=
 github.com/sneat-co/sneat-go-core v0.77.1/go.mod h1:MFOzoIyuu4muT6d6onJss/iaoqCSv6NpwKNC9B3iDWI=
+github.com/sneat-co/sneat-go-core v0.77.2 h1:5v3FpoO+ohEu4C8vqS2k21/9ew4uxydGZC1PmFkx5wM=
+github.com/sneat-co/sneat-go-core v0.77.2/go.mod h1:+wjJzrnBjMJxgkcr6dXXHYLPY6JRlypI3M5iLtGw+Xo=
 github.com/sneat-co/sneat-translations v0.10.5 h1:xk0OWTBCPrge3YId7ABTPTzvCzoywuanmIwlwU8Oxic=
 github.com/sneat-co/sneat-translations v0.10.5/go.mod h1:8d5RllSAaYG1C212J0FXN9KEmt2Oc9wqNOCeJhNN0kk=
 github.com/sneat-co/sneat-translations v0.10.15 h1:4FhuFHmyhyfQcEVxOLvTnCuBMDx3u2wyJ8TeYswtQh4=
