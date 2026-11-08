@@ -142,6 +142,8 @@ github.com/sneat-co/calendarius/backend v0.9.1 h1:VruCNpfx4mpqjmsANdUY95Iy4Mj+EL
 github.com/sneat-co/calendarius/backend v0.9.1/go.mod h1:o3DjR03qEgQmt69tpEmQgfegUgsXEe9QFI5RLefVDIk=
 github.com/sneat-co/calendarius/backend v0.12.15 h1:Tgv6eLucEvsE3VYN7XUHNUbU/uhXS5eNykFvGR6iAoA=
 github.com/sneat-co/calendarius/backend v0.12.15/go.mod h1:p0fT8x59yfWq8p7ajagFHMrUTSMqd0B03hqYWdI7FMQ=
+github.com/sneat-co/calendarius/backend v0.12.16 h1:ZLF1AOEXXhGT8nzxtImjsTYeEXf5yk7l4aemLvQceMw=
+github.com/sneat-co/calendarius/backend v0.12.16/go.mod h1:rGW2ozrG3w6F8/FxMpcSqYGcYc3i2DYxWA0PGxKxNW0=
 github.com/sneat-co/contactus/backend v0.1.14 h1:N43a/gjMA3zHst1LUMkO32ntqwDQqCURFJfIV7Aj2yM=
 github.com/sneat-co/contactus/backend v0.1.14/go.mod h1:6Qb3Jd82JCugiFHM5z29QHupkS2jJgXKZJi/kdmi+Ss=
 github.com/sneat-co/contactus/backend v0.3.5 h1:m6OBS9x2p1O5kr44KbhBthrZA9HbpLuqqWZvcZfSEgo=
@@ -189,6 +191,8 @@ github.com/sneat-co/sneat-go-core v0.77.1 h1:msVhjIcHs9bjZGlXTcSH2nVwiLIhu+2Dvop
 github.com/sneat-co/sneat-go-core v0.77.1/go.mod h1:MFOzoIyuu4muT6d6onJss/iaoqCSv6NpwKNC9B3iDWI=
 github.com/sneat-co/sneat-go-core v0.77.2 h1:5v3FpoO+ohEu4C8vqS2k21/9ew4uxydGZC1PmFkx5wM=
 github.com/sneat-co/sneat-go-core v0.77.2/go.mod h1:+wjJzrnBjMJxgkcr6dXXHYLPY6JRlypI3M5iLtGw+Xo=
+github.com/sneat-co/sneat-go-core v0.77.3 h1:tGSYuRmlgVblTbpSlPoldmqZeei9ZvUhnlu5fOm+L2k=
+github.com/sneat-co/sneat-go-core v0.77.3/go.mod h1:FaJme/UkThN0YDuV8VtU/idpL8oIEA6Z4QLZAyfXe+E=
 github.com/sneat-co/sneat-translations v0.10.5 h1:xk0OWTBCPrge3YId7ABTPTzvCzoywuanmIwlwU8Oxic=
 github.com/sneat-co/sneat-translations v0.10.5/go.mod h1:8d5RllSAaYG1C212J0FXN9KEmt2Oc9wqNOCeJhNN0kk=
 github.com/sneat-co/sneat-translations v0.10.15 h1:4FhuFHmyhyfQcEVxOLvTnCuBMDx3u2wyJ8TeYswtQh4=
