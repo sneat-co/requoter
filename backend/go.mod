@@ -4,14 +4,14 @@ go 1.27.0
 
 require (
 	cloud.google.com/go/firestore v1.29.2
-	github.com/dal-go/dalgo v0.102.0
+	github.com/dal-go/dalgo v0.102.1
 	github.com/dal-go/dalgo2firestore v0.10.42
 	github.com/dal-go/record v0.1.5
-	github.com/sneat-co/assetus/backend v0.11.23
-	github.com/sneat-co/calendarius/backend v0.12.16
+	github.com/sneat-co/assetus/backend v0.11.24
+	github.com/sneat-co/calendarius/backend v0.13.0
 	github.com/sneat-co/contactus/backend v0.9.2
-	github.com/sneat-co/sneat-core-modules v0.115.0
-	github.com/sneat-co/sneat-ext-contracts/contactus v0.12.14-0.20261107171828-b26251aa4d0b
+	github.com/sneat-co/sneat-core-modules v0.116.0
+	github.com/sneat-co/sneat-ext-contracts/contactus v0.12.14-0.20261108134329-16cad3384d77
 	github.com/sneat-co/sneat-go-core v0.77.3
 	github.com/strongo/random v0.0.3
 	github.com/strongo/strongoapp v0.31.72
@@ -38,7 +38,7 @@ require (
 	github.com/googleapis/gax-go/v2 v2.27.0 // indirect
 	github.com/mschoch/smat v0.2.0 // indirect
 	github.com/pkg/errors v0.9.1 // indirect
-	github.com/sneat-co/sneat-ext-contracts/calendarius v0.27.8 // indirect
+	github.com/sneat-co/sneat-ext-contracts/calendarius v0.28.0 // indirect
 	github.com/sneat-co/sneat-ext-contracts/media v0.1.2 // indirect
 	github.com/sneat-co/sneat-translations v0.10.15 // indirect
 	github.com/strongo/analytics v0.2.12 // indirect
