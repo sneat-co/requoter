@@ -5,7 +5,7 @@ go 1.27.0
 require (
 	cloud.google.com/go/firestore v1.29.2
 	github.com/dal-go/dalgo v0.102.1
-	github.com/dal-go/dalgo2firestore v0.10.42
+	github.com/dal-go/dalgo2firestore v0.11.0
 	github.com/dal-go/record v0.1.5
 	github.com/sneat-co/assetus/backend v0.11.24
 	github.com/sneat-co/calendarius/backend v0.13.0
