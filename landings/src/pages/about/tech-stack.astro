@@ -1,0 +1,37 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const url = new URL('/about/tech-stack/', Astro.site).href;
+const schema = { '@context': 'https://schema.org', '@graph': [
+  { '@type': 'AboutPage', name: 'How ReQuoter is built', url },
+  { '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: 'Tech stack', item: url },
+  ] },
+] };
+---
+
+<BaseLayout title="How ReQuoter is built — tech stack" description="The technology behind ReQuoter's public site and reusable insurance-profile app.">
+  <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+  <section class="section"><div class="container prose">
+    <nav aria-label="Breadcrumb"><a href="/">Home</a> / Tech stack</nav>
+    <p class="eyebrow">Reuse the details, review the quote</p>
+    <h1>How ReQuoter is built</h1>
+    <p>A tech stack is the tools and services used to build a website and product. ReQuoter keeps insurance details reusable so a new quote can start with a review instead of another blank form.</p>
+    <h2>This website</h2>
+    <p>Astro generates the public pages, which are bundled with the app build. Cloudflare Workers serves the resulting static assets, so the explanation of the quote journey sits beside the app entry point.</p>
+    <h2>The product</h2>
+    <p>Angular and Ionic power the app interface. The Go backend uses DALgo and its Firestore adapter for data access, linking a saved profile to the next request for quotes without asking a person to re-enter every detail.</p>
+    <h2>Our tools used here</h2>
+    <p><a href="https://dalgo.io/">DALgo</a> is a direct backend dependency, and this repository uses <a href="https://specscore.md/">SpecScore</a> for its specifications. ReQuoter also depends on Assetus backend code for the asset details that can matter to an insurance quote.</p>
+    <p><strong>Related projects:</strong> <a href="https://formius.app/about/tech-stack/">Formius</a> is the reusable-profile layer; <a href="https://assetus.app/about/tech-stack/">Assetus</a> records the things being insured.</p>
+    <p class="back"><a href="/">← Back to ReQuoter</a></p>
+  </div></section>
+</BaseLayout>
+
+<style>
+  .prose { max-width: 720px; }
+  .prose h1 { font-size: clamp(1.9rem, 5vw, 2.6rem); margin-bottom: var(--space-3); }
+  .prose h2 { font-size: 1.25rem; margin-top: var(--space-4); }
+  .back { margin-top: var(--space-4); font-weight: 600; }
+</style>
