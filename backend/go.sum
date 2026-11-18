@@ -78,6 +78,8 @@ github.com/dal-go/dalgo v0.102.3 h1:UW9b/b5875DniD6jAJeU7zz8sMNiIGUb7INQ2okcOEk=
 github.com/dal-go/dalgo v0.102.3/go.mod h1:UCGV7G50rWbXamWXbmbBGmHiACWtNYUFNIL+qM5AAs8=
 github.com/dal-go/dalgo v0.102.4 h1:uBo0umBtoRlLx2oScrkbFwfKA9f8inlk+jz15UvEi1s=
 github.com/dal-go/dalgo v0.102.4/go.mod h1:W4lltVHe1hqTLFYDNAJFif0tGAIYZgZhgLZXiadD+y0=
+github.com/dal-go/dalgo v0.102.5 h1:4+nj4GTySS4EiUboGBmNCsahfY0EKBL323HliAVbbuY=
+github.com/dal-go/dalgo v0.102.5/go.mod h1:KmMQvq9i/7sz2bCH859CbQqgx2XalOi7n1oWMhWMYlc=
 github.com/dal-go/dalgo2firestore v0.10.13 h1:fH4mDa2F/l5J//Fgh71Py6lh9VHw8ufdBtAJ31ghQ1w=
 github.com/dal-go/dalgo2firestore v0.10.13/go.mod h1:yg6dTZVqqO9yq4zlGgSCKy4Mum4qRmjF8qOoFIrtTnE=
 github.com/dal-go/dalgo2firestore v0.10.15 h1:5AkWrjxbJylMMF6ghu8XoE+APsITAfAq+ElyFtxcwj0=
@@ -207,6 +209,8 @@ github.com/sneat-co/sneat-core-modules v0.120.4 h1:kc0yttHfgyRW3l7wZ3ERbkHrMsXiy
 github.com/sneat-co/sneat-core-modules v0.120.4/go.mod h1:9zeXy28CKxukyPhbxFGC2aAcTbBL9jfnNbI6An3jVUQ=
 github.com/sneat-co/sneat-core-modules v0.120.9 h1:bGOWPayohSVGADTQZ7PluyfSxSJLTuvXDlycSB5b54k=
 github.com/sneat-co/sneat-core-modules v0.120.9/go.mod h1:TgzpfoPP6cd6X2Vm2vlbC910dNCqBz2d1xjVeiYyJUQ=
+github.com/sneat-co/sneat-core-modules v0.121.0 h1:0ygP66W/aSPc2ZCYM657LNG2VfuKEd5rnDFpI5oPN5U=
+github.com/sneat-co/sneat-core-modules v0.121.0/go.mod h1:TgzpfoPP6cd6X2Vm2vlbC910dNCqBz2d1xjVeiYyJUQ=
 github.com/sneat-co/sneat-ext-contracts/calendarius v0.27.3 h1:Y7B4MOvk6uJGa5Vh/oVrcLTbawcQAWOPNc2NPzVONCo=
 github.com/sneat-co/sneat-ext-contracts/calendarius v0.27.3/go.mod h1:IAV5DWmnGgCauw1vBexc7oRRkWfsT+bv1/sZ7aS5XzY=
 github.com/sneat-co/sneat-ext-contracts/calendarius v0.27.4 h1:W+FXL2tB61gNoeMcZRpmAYGRP5GkaeuffmznMR8dRQ0=
@@ -237,6 +241,8 @@ github.com/sneat-co/sneat-ext-contracts/contactus v0.12.14-0.20261115060709-e43f
 github.com/sneat-co/sneat-ext-contracts/contactus v0.12.14-0.20261115060709-e43f72be49fe/go.mod h1:Z8iFADDHwGde1WA7A5r6plEqrVoY2CtxSaMk8WNiMO8=
 github.com/sneat-co/sneat-ext-contracts/contactus v0.12.14-0.20261117060303-0172a23d2087 h1:4Hr750aHfIVIavI7P6p7p71BG2sXBPKWYUGXn48mipk=
 github.com/sneat-co/sneat-ext-contracts/contactus v0.12.14-0.20261117060303-0172a23d2087/go.mod h1:Tc123/Grc69famZfygVjtyZ0SwO8meF9HWa8WKj/5UM=
+github.com/sneat-co/sneat-ext-contracts/contactus v0.12.14-0.20261118050622-7e9fbfcb598a h1:HDqZxLuJSLVb4I1ZEsZH/3+W9jJfVCaN4vLfEVQ1Or0=
+github.com/sneat-co/sneat-ext-contracts/contactus v0.12.14-0.20261118050622-7e9fbfcb598a/go.mod h1:0QbH5joRBHWtVnSGaumUcSafQRuM8NIYzsnewVI4Q+U=
 github.com/sneat-co/sneat-ext-contracts/media v0.1.2 h1:xskxD0M5c3yiA/GPr12he3XJDbYogjOuB7yB0GDc1FI=
 github.com/sneat-co/sneat-ext-contracts/media v0.1.2/go.mod h1:h9Oe1tfafplZzHu8JhDNmyHkKKiYSP77qKPH6TAFj9k=
 github.com/sneat-co/sneat-go-core v0.66.7 h1:z600Kod/W96b6tVGjWWMsemSIJiR/wmi8wcHzsq391s=
