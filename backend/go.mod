@@ -7,12 +7,12 @@ require (
 	github.com/dal-go/dalgo v0.104.1
 	github.com/dal-go/dalgo2firestore v0.11.4
 	github.com/dal-go/record v0.1.5
-	github.com/sneat-co/assetus/backend v0.11.35
-	github.com/sneat-co/calendarius/backend v0.23.12
-	github.com/sneat-co/contactus/backend v0.13.2
-	github.com/sneat-co/sneat-core-modules v0.135.2
+	github.com/sneat-co/assetus/backend v0.11.36
+	github.com/sneat-co/calendarius/backend v0.23.13
+	github.com/sneat-co/contactus/backend v0.13.4
+	github.com/sneat-co/sneat-core-modules v0.135.3
 	github.com/sneat-co/sneat-ext-contracts/contactus v0.12.14-0.20261128103951-7adf1035b7e6
-	github.com/sneat-co/sneat-go-core v0.86.1
+	github.com/sneat-co/sneat-go-core v0.87.0
 	github.com/strongo/random v0.0.3
 	github.com/strongo/strongoapp v0.31.74
 	github.com/strongo/validation v0.0.19
@@ -38,7 +38,7 @@ require (
 	github.com/googleapis/gax-go/v2 v2.27.0 // indirect
 	github.com/mschoch/smat v0.2.0 // indirect
 	github.com/pkg/errors v0.9.1 // indirect
-	github.com/sneat-co/sneat-ext-contracts/calendarius v0.28.0 // indirect
+	github.com/sneat-co/sneat-ext-contracts/calendarius v0.29.0 // indirect
 	github.com/sneat-co/sneat-ext-contracts/media v0.1.2 // indirect
 	github.com/sneat-co/sneat-translations v0.11.1 // indirect
 	github.com/strongo/analytics v0.2.13 // indirect
