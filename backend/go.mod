@@ -10,7 +10,7 @@ require (
 	github.com/sneat-co/assetus/backend v0.11.47
 	github.com/sneat-co/calendarius/backend v0.23.23
 	github.com/sneat-co/contactus/backend v0.13.14
-	github.com/sneat-co/sneat-core-modules v0.135.15
+	github.com/sneat-co/sneat-core-modules v0.136.0
 	github.com/sneat-co/sneat-ext-contracts/contactus v0.12.14-0.20261128103951-7adf1035b7e6
 	github.com/sneat-co/sneat-go-core v0.88.0
 	github.com/strongo/random v0.0.3
