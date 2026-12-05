@@ -7,7 +7,7 @@ require (
 	github.com/dal-go/dalgo v0.105.0
 	github.com/dal-go/dalgo2firestore v0.11.7
 	github.com/dal-go/record v0.1.6-0.20261201094123-a7001b3b931a
-	github.com/sneat-co/assetus/backend v0.11.48
+	github.com/sneat-co/assetus/backend v0.11.49
 	github.com/sneat-co/calendarius/backend v0.23.25
 	github.com/sneat-co/contactus/backend v0.13.16
 	github.com/sneat-co/sneat-core-modules v0.137.1
