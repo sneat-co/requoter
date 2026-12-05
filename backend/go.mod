@@ -8,9 +8,9 @@ require (
 	github.com/dal-go/dalgo2firestore v0.11.6
 	github.com/dal-go/record v0.1.6-0.20261201094123-a7001b3b931a
 	github.com/sneat-co/assetus/backend v0.11.47
-	github.com/sneat-co/calendarius/backend v0.23.23
-	github.com/sneat-co/contactus/backend v0.13.14
-	github.com/sneat-co/sneat-core-modules v0.136.0
+	github.com/sneat-co/calendarius/backend v0.23.24
+	github.com/sneat-co/contactus/backend v0.13.15
+	github.com/sneat-co/sneat-core-modules v0.137.0
 	github.com/sneat-co/sneat-ext-contracts/contactus v0.12.14-0.20261128103951-7adf1035b7e6
 	github.com/sneat-co/sneat-go-core v0.88.0
 	github.com/strongo/random v0.0.3
