@@ -74,8 +74,8 @@ github.com/rogpeppe/go-internal v1.14.1 h1:UQB4HGPB6osV0SQTLymcB4TgvyWu6ZyliaW0t
 github.com/rogpeppe/go-internal v1.14.1/go.mod h1:MaRKkUm5W0goXpeCfT7UZI6fk/L7L7so1lCWt35ZSgc=
 github.com/sneat-co/assetus/backend v0.11.59 h1:CwoPvwBpeaxCkd2k7nrbESuFtpHuhZgD/Vyapqgba04=
 github.com/sneat-co/assetus/backend v0.11.59/go.mod h1:NLQVuOQdeIf62Bbdw9wFGR48M5mYYouXb9ZY3qutsO8=
-github.com/sneat-co/calendarius/backend v0.23.37 h1:tRnWseGmGr7K+hHboJel3OrQJlFrz+YVgHejFiEyTHg=
-github.com/sneat-co/calendarius/backend v0.23.37/go.mod h1:bQ6OcgjFwTJvv2MFJZ1XAf3xBlqGuI+bQOWzfs1e13k=
+github.com/sneat-co/calendarius/backend v0.23.38 h1:tFI4bTPKVmg3A0YzIaxmjh5nNfdtDvx9J/tO1aSXhnI=
+github.com/sneat-co/calendarius/backend v0.23.38/go.mod h1:TBOIgEqqNIOHT4VFaOA+KKz3O9pM+npYuqP4EuDpxuI=
 github.com/sneat-co/contactus/backend v0.13.27 h1:4iytMhb6Fu+/oYIJjMDSZgLMLuD/5s4StQV35/E0Mjg=
 github.com/sneat-co/contactus/backend v0.13.27/go.mod h1:vITw10XzZzpwE2UJ81xtf6wHT9bNl+JLcC4ZFL0er8A=
 github.com/sneat-co/sneat-core-modules v0.142.2 h1:JNBEOR6LPl965Qi/xtD8V8tftJefCvscjvXtLSvc2W4=
