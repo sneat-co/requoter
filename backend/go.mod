@@ -4,15 +4,15 @@ go 1.27.0
 
 require (
 	cloud.google.com/go/firestore v1.29.2
-	github.com/dal-go/dalgo v0.105.2
+	github.com/dal-go/dalgo v0.105.3
 	github.com/dal-go/dalgo2firestore v0.11.8
 	github.com/dal-go/record v0.1.6-0.20261201094123-a7001b3b931a
-	github.com/sneat-co/assetus/backend v0.11.60
+	github.com/sneat-co/assetus/backend v0.11.61
 	github.com/sneat-co/calendarius/backend v0.23.40
-	github.com/sneat-co/contactus/backend v0.14.5
-	github.com/sneat-co/sneat-core-modules v0.142.4
+	github.com/sneat-co/contactus/backend v0.14.6
+	github.com/sneat-co/sneat-core-modules v0.142.5
 	github.com/sneat-co/sneat-ext-contracts/contactus v0.12.14-0.20261128103951-7adf1035b7e6
-	github.com/sneat-co/sneat-go-core v0.91.1
+	github.com/sneat-co/sneat-go-core v0.91.2
 	github.com/strongo/random v0.0.3
 	github.com/strongo/strongoapp v0.31.77
 	github.com/strongo/validation v0.0.20
