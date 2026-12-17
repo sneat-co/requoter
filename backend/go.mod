@@ -3,7 +3,7 @@ module github.com/sneat-co/requoter/backend
 go 1.27.0
 
 require (
-	cloud.google.com/go/firestore v1.29.2
+	cloud.google.com/go/firestore v1.30.0
 	github.com/dal-go/dalgo v0.105.3
 	github.com/dal-go/dalgo2firestore v0.11.9
 	github.com/dal-go/record v0.1.6-0.20261201094123-a7001b3b931a
@@ -63,7 +63,7 @@ require (
 	golang.org/x/time v0.16.0 // indirect
 	google.golang.org/api v0.319.0 // indirect
 	google.golang.org/genproto v0.0.0-20261123191846-1e707ab9fbc2 // indirect
-	google.golang.org/genproto/googleapis/api v0.0.0-20261123191846-1e707ab9fbc2 // indirect
+	google.golang.org/genproto/googleapis/api v0.0.0-20261208174415-ec42e8b014cb // indirect
 	google.golang.org/genproto/googleapis/rpc v0.0.0-20261208174415-ec42e8b014cb // indirect
 	google.golang.org/grpc v1.86.0 // indirect
 	google.golang.org/protobuf v1.36.12 // indirect
