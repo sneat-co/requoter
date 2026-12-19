@@ -1,11 +1,11 @@
 ---
-format: https://specscore.md/feature-specification
+format: https://specscore.org/feature-specification
 status: In Review
 ---
 
 # Feature: Mapping resolver & shared cache
 
-> [SpecScore.**Studio**](https://specscore.studio): | [Explore](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/mapping-resolver-cache?op=explore) | [Edit](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/mapping-resolver-cache?op=edit) | [Ask question](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/mapping-resolver-cache?op=ask) | [Request change](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/mapping-resolver-cache?op=request-change) |
+> [SpecsCore.**Studio**](https://specscore.studio): | [Explore](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/mapping-resolver-cache?op=explore) | [Edit](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/mapping-resolver-cache?op=edit) | [Ask question](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/mapping-resolver-cache?op=ask) | [Request change](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/mapping-resolver-cache?op=request-change) |
 **Status:** In Review
 **Source Ideas:** ai-form-autofill
 
@@ -115,4 +115,4 @@ Then its trust state becomes `verified`, unless a manual verify/revoke verdict h
 None — resolved during specify (2026-06-30): graduation is automatic after N uncorrected uses with a manual verify/revoke override (see REQ: trust-states). The value of N is a tuning parameter for implementation.
 
 ---
-*This document follows the https://specscore.md/feature-specification*
+*This document follows the https://specscore.org/feature-specification*

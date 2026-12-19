@@ -1,11 +1,11 @@
 ---
-format: https://specscore.md/feature-specification
+format: https://specscore.org/feature-specification
 status: In Review
 ---
 
 # Feature: Extension auth & profile API
 
-> [SpecScore.**Studio**](https://specscore.studio): | [Explore](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/extension-auth-profile-api?op=explore) | [Edit](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/extension-auth-profile-api?op=edit) | [Ask question](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/extension-auth-profile-api?op=ask) | [Request change](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/extension-auth-profile-api?op=request-change) |
+> [SpecsCore.**Studio**](https://specscore.studio): | [Explore](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/extension-auth-profile-api?op=explore) | [Edit](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/extension-auth-profile-api?op=edit) | [Ask question](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/extension-auth-profile-api?op=ask) | [Request change](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/extension-auth-profile-api?op=request-change) |
 **Status:** In Review
 **Source Ideas:** ai-form-autofill
 
@@ -85,4 +85,4 @@ Then the extension shows a sign-in prompt and does not present stale or empty da
 None — resolved during specify (2026-06-30): the Profile + mapping endpoints extend an existing Sneat backend module rather than a new standalone service.
 
 ---
-*This document follows the https://specscore.md/feature-specification*
+*This document follows the https://specscore.org/feature-specification*

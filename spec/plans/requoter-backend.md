@@ -1,5 +1,5 @@
 ---
-format: https://specscore.md/plan-specification
+format: https://specscore.org/plan-specification
 status: Approved
 ---
 # Plan: ReQuoter backend orchestration endpoint
@@ -93,4 +93,4 @@ Assetus document-add facade is being stabilized in the parallel Assetus session,
 the document step is wired once it lands while car/drivers/happening/profile proceed.)*
 
 ---
-*This document follows the https://specscore.md/plan-specification*
+*This document follows the https://specscore.org/plan-specification*

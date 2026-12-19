@@ -1,11 +1,11 @@
 ---
-format: https://specscore.md/feature-specification
+format: https://specscore.org/feature-specification
 status: Approved
 ---
 
 # Feature: Profile data model (contract schema)
 
-> [SpecScore.**Studio**](https://specscore.studio): | [Explore](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/profile-data-model?op=explore) | [Edit](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/profile-data-model?op=edit) | [Ask question](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/profile-data-model?op=ask) | [Request change](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/profile-data-model?op=request-change) |
+> [SpecsCore.**Studio**](https://specscore.studio): | [Explore](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/profile-data-model?op=explore) | [Edit](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/profile-data-model?op=edit) | [Ask question](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/profile-data-model?op=ask) | [Request change](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/profile-data-model?op=request-change) |
 **Status:** Approved
 **Source Ideas:** profile-onboarding-wizard
 
@@ -158,4 +158,4 @@ None at this time.
 `_tests/` stubs are scaffolded at planning time (one per AC), per project convention (matching the `mvp` Feature) — none are written at specify time. The invariant ACs here (single-primary-driver, address-override resolution, reference-not-fork for both vehicle and driver, driving vs non-driving proposer, multi-profile-per-Space) are **pure-function testable** against the in-memory model with no backend, so they make strong unit stubs.
 
 ---
-*This document follows the https://specscore.md/feature-specification*
+*This document follows the https://specscore.org/feature-specification*
