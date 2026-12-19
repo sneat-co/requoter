@@ -1,11 +1,11 @@
 ---
-format: https://specscore.md/feature-specification
+format: https://specscore.org/feature-specification
 status: Approved
 ---
 
 # Feature: ReQuoter backend orchestration endpoint
 
-> [SpecScore.**Studio**](https://specscore.studio): | [Explore](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/requoter-backend?op=explore) | [Edit](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/requoter-backend?op=edit) | [Ask question](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/requoter-backend?op=ask) | [Request change](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/requoter-backend?op=request-change) |
+> [SpecsCore.**Studio**](https://specscore.studio): | [Explore](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/requoter-backend?op=explore) | [Edit](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/requoter-backend?op=edit) | [Ask question](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/requoter-backend?op=ask) | [Request change](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/requoter-backend?op=request-change) |
 **Status:** Approved
 **Source Ideas:** —
 
@@ -163,4 +163,4 @@ under each module's `/spaces/{spaceID}/ext/<module>/...` path. The
 `partial-failure-is-reported` AC is exercised by forcing one facade call to fail.
 
 ---
-*This document follows the https://specscore.md/feature-specification*
+*This document follows the https://specscore.org/feature-specification*

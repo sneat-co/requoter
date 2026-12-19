@@ -1,11 +1,11 @@
 ---
-format: https://specscore.md/feature-specification
+format: https://specscore.org/feature-specification
 status: Approved
 ---
 
 # Feature: Assetus car integration
 
-> [SpecScore.**Studio**](https://specscore.studio): | [Explore](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/assetus-car-integration?op=explore) | [Edit](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/assetus-car-integration?op=edit) | [Ask question](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/assetus-car-integration?op=ask) | [Request change](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/assetus-car-integration?op=request-change) |
+> [SpecsCore.**Studio**](https://specscore.studio): | [Explore](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/assetus-car-integration?op=explore) | [Edit](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/assetus-car-integration?op=edit) | [Ask question](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/assetus-car-integration?op=ask) | [Request change](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/assetus-car-integration?op=request-change) |
 **Status:** Approved
 **Source Ideas:** profile-onboarding-wizard
 
@@ -98,4 +98,4 @@ Then it becomes reminder-eligible.
 None at this time.
 
 ---
-*This document follows the https://specscore.md/feature-specification*
+*This document follows the https://specscore.org/feature-specification*

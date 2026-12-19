@@ -1,5 +1,5 @@
 ---
-format: https://specscore.md/features-index-specification
+format: https://specscore.org/features-index-specification
 ---
 
 # Features
@@ -29,4 +29,4 @@ ReQuoter is the **car-insurance vertical of [Formius](https://github.com/sneat-c
 None at this time.
 
 ---
-*This document follows the https://specscore.md/features-index-specification*
+*This document follows the https://specscore.org/features-index-specification*

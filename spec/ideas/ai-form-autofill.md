@@ -1,5 +1,5 @@
 ---
-format: https://specscore.md/idea-specification
+format: https://specscore.org/idea-specification
 status: Specifying
 ---
 
@@ -107,3 +107,6 @@ Resolved during specify (2026-06-30):
 - **Skip policy:** no held field is withheld by default — every mapped value autofills; the review-before-submit screen is the guard.
 - **New schema keys:** captured values save to the user's profile immediately under a provisional key; the novel key is quarantined from the shared contract schema until human review.
 - **SPA detection:** form detection re-runs after a short DOM-mutation settle window, re-armed on SPA route changes.
+
+---
+*This document follows the https://specscore.org/idea-specification*

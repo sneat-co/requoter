@@ -1,11 +1,11 @@
 ---
-format: https://specscore.md/feature-specification
+format: https://specscore.org/feature-specification
 status: In Review
 ---
 
 # Feature: Form reader & field serializer
 
-> [SpecScore.**Studio**](https://specscore.studio): | [Explore](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/form-reader?op=explore) | [Edit](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/form-reader?op=edit) | [Ask question](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/form-reader?op=ask) | [Request change](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/form-reader?op=request-change) |
+> [SpecsCore.**Studio**](https://specscore.studio): | [Explore](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/form-reader?op=explore) | [Edit](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/form-reader?op=edit) | [Ask question](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/form-reader?op=ask) | [Request change](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/form-reader?op=request-change) |
 **Status:** In Review
 **Source Ideas:** ai-form-autofill
 
@@ -97,4 +97,4 @@ Then the `structureHash` differs from the previously computed hash for that form
 None — resolved during specify (2026-06-30): detection re-runs after a short DOM-mutation settle window, re-armed on SPA route changes (see REQ: detect-forms).
 
 ---
-*This document follows the https://specscore.md/feature-specification*
+*This document follows the https://specscore.org/feature-specification*

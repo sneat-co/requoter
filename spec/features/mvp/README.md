@@ -1,11 +1,11 @@
 ---
-format: https://specscore.md/feature-specification
+format: https://specscore.org/feature-specification
 status: Approved
 ---
 
 # Feature: ReQuoter MVP — User-Owned Space Storage End-to-End
 
-> [SpecScore.**Studio**](https://specscore.studio): | [Explore](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/mvp?op=explore) | [Edit](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/mvp?op=edit) | [Ask question](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/mvp?op=ask) | [Request change](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/mvp?op=request-change) |
+> [SpecsCore.**Studio**](https://specscore.studio): | [Explore](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/mvp?op=explore) | [Edit](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/mvp?op=edit) | [Ask question](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/mvp?op=ask) | [Request change](https://specscore.studio/app/github.com/sneat-co/requoter/spec/features/mvp?op=request-change) |
 **Status:** Approved
 **Source Ideas:** —
 
@@ -211,4 +211,4 @@ Two e2e journeys are required (see ACs `e2e-new-user-cold-start` and `e2e-existi
 Phase 2 adds a third axis: re-run both journeys with the storage engine set to a local **OpenVaultDB/InGitDB** vault and assert read parity against the Firestore-emulator run. `_tests/` stubs are scaffolded during planning (one per AC); no stubs are written at specify time. The store-engine abstraction and OpenVaultDB/InGitDB adapter do not exist yet and are built in their respective phases.
 
 ---
-*This document follows the https://specscore.md/feature-specification*
+*This document follows the https://specscore.org/feature-specification*
