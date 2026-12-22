@@ -72,8 +72,8 @@ github.com/planetscale/vtprotobuf v0.6.1-0.20240319094008-0393e58bdf10/go.mod h1
 github.com/pmezard/go-difflib v1.0.0/go.mod h1:iKH77koFhYxTK1pcRnkKkqfTogsbg7gZNVY4sRDYZ/4=
 github.com/rogpeppe/go-internal v1.16.0 h1:O9DK+vNMDVGLr2BeZqmpLeMjiMNkuXfcqntWbZV6S5g=
 github.com/rogpeppe/go-internal v1.16.0/go.mod h1:DrUVZyrJU+txYW5/1kwtXQSMFio52ZOxX7yM1VHvnxs=
-github.com/sneat-co/assetus/backend v0.11.79 h1:PnV32f9lB7kVNvjKkGb/NjCmBxFuz25elHhO0DyyI3U=
-github.com/sneat-co/assetus/backend v0.11.79/go.mod h1:whr6aemW/FonkIohLusY+q9Vijrkiq8UAJcGQpCjebI=
+github.com/sneat-co/assetus/backend v0.11.80 h1:8STnrj0vkCv1Mw0JY+lzojKw74dOA3Byq8O3Q0dr1Ao=
+github.com/sneat-co/assetus/backend v0.11.80/go.mod h1:nRMFad3ZUr9Sx4e8r12PuqfC+vkHViT8VD6DohF6N64=
 github.com/sneat-co/calendarius/backend v0.26.8 h1:gzMYUfk2aLfQnTKQzuezFE/8KuXt4ozUaeQiTnMd5zY=
 github.com/sneat-co/calendarius/backend v0.26.8/go.mod h1:4OSXd8yhvn+jwndzeyndzRT5HT8dvnWjKBSedzQs4V0=
 github.com/sneat-co/contactus/backend v0.14.24 h1:oclKLCI+mGKtqn+8WUzwABjR9QHX/P4OnGI6MccKb2Y=
