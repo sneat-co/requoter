@@ -5,12 +5,12 @@ go 1.27.0
 require (
 	cloud.google.com/go/firestore v1.30.0
 	github.com/dal-go/dalgo v0.105.5
-	github.com/dal-go/dalgo2firestore v0.11.12
+	github.com/dal-go/dalgo2firestore v0.11.13
 	github.com/dal-go/record v0.1.6-0.20261201094123-a7001b3b931a
-	github.com/sneat-co/assetus/backend v0.11.80
-	github.com/sneat-co/calendarius/backend v0.26.8
-	github.com/sneat-co/contactus/backend v0.14.24
-	github.com/sneat-co/sneat-core-modules v0.142.25
+	github.com/sneat-co/assetus/backend v0.11.81
+	github.com/sneat-co/calendarius/backend v0.26.9
+	github.com/sneat-co/contactus/backend v0.14.25
+	github.com/sneat-co/sneat-core-modules v0.142.27
 	github.com/sneat-co/sneat-ext-contracts/contactus v0.12.14-0.20261128103951-7adf1035b7e6
 	github.com/sneat-co/sneat-go-core v0.91.13
 	github.com/strongo/random v0.0.3
@@ -54,7 +54,7 @@ require (
 	go.opentelemetry.io/otel/log v1.48.0 // indirect
 	go.opentelemetry.io/otel/metric v1.48.0 // indirect
 	go.opentelemetry.io/otel/trace v1.48.0 // indirect
-	golang.org/x/crypto v0.61.0 // indirect
+	golang.org/x/crypto v0.62.0 // indirect
 	golang.org/x/net v0.65.0 // indirect
 	golang.org/x/oauth2 v0.38.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect
